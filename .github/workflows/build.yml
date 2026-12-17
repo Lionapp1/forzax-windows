@@ -57,6 +57,16 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path publish\* -DestinationPath forzaX-win-x64.zip -Force
 
+      - name: XAML tanılama
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xaml-diagnostics
+          path: |
+            src/ForzaX.App/obj/**/output.json
+            src/ForzaX.App/obj/**/input.json
+          if-no-files-found: warn
+
       - name: Artefaktı yükle
         uses: actions/upload-artifact@v4
         with:
