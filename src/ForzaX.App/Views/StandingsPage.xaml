@@ -1,0 +1,127 @@
+<Page
+    x:Class="ForzaX.Views.StandingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:ForzaX.Core.Models"
+    NavigationCacheMode="Required"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,26,32,44" Spacing="16" MaxWidth="1040" HorizontalAlignment="Stretch">
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Puan Durumu" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{x:Bind ViewModel.SeasonText, Mode=OneWay}"
+                               Style="{StaticResource PageSubtitleStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind ViewModel.LastUpdatedText, Mode=OneWay}"
+                               Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
+                    <ProgressRing Width="20" Height="20"
+                                  IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Yenile">
+                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <InfoBar IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                     Severity="Warning"
+                     Title="Puan durumu yüklenemedi"
+                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsClosable="False">
+                <InfoBar.ActionButton>
+                    <Button Content="Tekrar dene" Command="{x:Bind ViewModel.RefreshCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <Border Style="{StaticResource CardStyle}" Padding="0" CornerRadius="18">
+                <StackPanel>
+                    <!-- Tablo başlığı -->
+                    <Border Background="{StaticResource SoftRedBrush}" Padding="18,12" CornerRadius="18,18,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="52" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="#" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="1" Text="TAKIM" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="2" Text="O" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="3" Text="G" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="4" Text="B" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="5" Text="M" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="6" Text="AV" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource GsRedBrush}" />
+                            <TextBlock Grid.Column="7" Text="P" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{StaticResource GsRedBrush}" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:StandingRow">
+                                <Border Padding="18,10" BorderThickness="0,0,0,1"
+                                        BorderBrush="{StaticResource DividerBrush}"
+                                        Background="{x:Bind IsGalatasaray, Converter={StaticResource GsRowBrush}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="56" />
+                                            <ColumnDefinition Width="52" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="{x:Bind Rank, Converter={StaticResource IntText}}"
+                                                   FontSize="13" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource MutedTextBrush}" />
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource SoftRedBrush}">
+                                                <Image Stretch="Uniform" Margin="2"
+                                                       Source="{x:Bind Badge, Converter={StaticResource ImageUrl}}" />
+                                            </Border>
+                                            <TextBlock Text="{x:Bind Team}" FontSize="13.5" VerticalAlignment="Center"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2" Text="{x:Bind Played, Converter={StaticResource IntText}}"
+                                                   FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="3" Text="{x:Bind Won, Converter={StaticResource IntText}}"
+                                                   FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Text="{x:Bind Drawn, Converter={StaticResource IntText}}"
+                                                   FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="5" Text="{x:Bind Lost, Converter={StaticResource IntText}}"
+                                                   FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="6" Text="{x:Bind GoalDifferenceText}"
+                                                   FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="7" Text="{x:Bind Points, Converter={StaticResource IntText}}"
+                                                   FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource InkBrush}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Veri: ESPN · O: oynanan, G: galibiyet, B: beraberlik, M: mağlubiyet, AV: averaj, P: puan"
+                       Style="{StaticResource MutedStyle}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

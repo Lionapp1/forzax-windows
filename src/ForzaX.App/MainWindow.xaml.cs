@@ -1,0 +1,111 @@
+using ForzaX.Helpers;
+using ForzaX.Views;
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Animation;
+using Windows.Graphics;
+using Windows.UI;
+
+namespace ForzaX;
+
+public sealed partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        Title = "forzaX";
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+        ConfigureTitleBar();
+        ResizeAndCenter();
+
+        try
+        {
+            AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "forzaX.ico"));
+        }
+        catch (Exception)
+        {
+            // Simge yoksa uygulama yine açılır.
+        }
+    }
+
+    private void ConfigureTitleBar()
+    {
+        var titleBar = AppWindow.TitleBar;
+        titleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        titleBar.ButtonBackgroundColor = Colors.Transparent;
+        titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+        titleBar.ButtonForegroundColor = Color.FromArgb(255, 27, 26, 28);
+        titleBar.ButtonInactiveForegroundColor = Color.FromArgb(255, 107, 100, 103);
+        titleBar.ButtonHoverBackgroundColor = Color.FromArgb(18, 0, 0, 0);
+        titleBar.ButtonHoverForegroundColor = Color.FromArgb(255, 27, 26, 28);
+        titleBar.ButtonPressedBackgroundColor = Color.FromArgb(30, 0, 0, 0);
+        titleBar.ButtonPressedForegroundColor = Color.FromArgb(255, 27, 26, 28);
+    }
+
+    private void ResizeAndCenter()
+    {
+        var display = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
+        var work = display.WorkArea;
+        var width = Math.Min(1320, Math.Max(920, work.Width - 160));
+        var height = Math.Min(880, Math.Max(660, work.Height - 140));
+        var x = work.X + (work.Width - width) / 2;
+        var y = work.Y + (work.Height - height) / 2;
+        AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+    }
+
+    private void NavView_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (ContentFrame.Content is null && NavView.MenuItems.Count > 0)
+            NavView.SelectedItem = NavView.MenuItems[0];
+
+        _ = CheckUpdatesOnStartupAsync();
+    }
+
+    private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItem is not NavigationViewItem { Tag: string tag }) return;
+
+        var pageType = tag switch
+        {
+            "fixtures" => typeof(FixturesPage),
+            "standings" => typeof(StandingsPage),
+            "club" => typeof(ClubPage),
+            "settings" => typeof(SettingsPage),
+            _ => typeof(NewsPage)
+        };
+
+        if (ContentFrame.CurrentSourcePageType == pageType) return;
+
+        ContentFrame.Navigate(pageType, null, new EntranceNavigationTransitionInfo());
+        ContentFrame.BackStack.Clear();
+    }
+
+    private async Task CheckUpdatesOnStartupAsync()
+    {
+        if (!App.Services.Settings.Current.CheckUpdatesOnStartup) return;
+
+        try
+        {
+            var release = await App.Services.Updates.CheckAsync();
+            if (release is null) return;
+
+            UpdateBar.Message = $"forzaX {release.VersionText} yayında. Ayarlar'dan kurabilirsin.";
+            UpdateBar.IsOpen = true;
+        }
+        catch (Exception)
+        {
+            // Güncelleme kontrolü başarısız olsa da uygulama normal çalışır.
+        }
+    }
+
+    private void UpdateBarAction_Click(object sender, RoutedEventArgs e)
+    {
+        var settingsItem = NavView.FooterMenuItems
+            .OfType<NavigationViewItem>()
+            .FirstOrDefault(i => (i.Tag as string) == "settings");
+        if (settingsItem is not null) NavView.SelectedItem = settingsItem;
+    }
+}

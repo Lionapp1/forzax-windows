@@ -1,0 +1,181 @@
+<Page
+    x:Class="ForzaX.Views.FixturesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:ForzaX.Core.Models"
+    NavigationCacheMode="Required"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,26,32,44" Spacing="20" MaxWidth="1040" HorizontalAlignment="Stretch">
+
+            <!-- Başlık -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Fikstür" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="Sıradaki maç, geri sayım ve sezon sonuçları."
+                               Style="{StaticResource PageSubtitleStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind ViewModel.LastUpdatedText, Mode=OneWay}"
+                               Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
+                    <ProgressRing Width="20" Height="20"
+                                  IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Yenile">
+                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <InfoBar IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                     Severity="Warning"
+                     Title="Fikstür yüklenemedi"
+                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsClosable="False">
+                <InfoBar.ActionButton>
+                    <Button Content="Tekrar dene" Command="{x:Bind ViewModel.RefreshCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <!-- Sıradaki maç -->
+            <Border CornerRadius="20" Padding="26"
+                    Background="{StaticResource BrandGradientBrush}"
+                    Visibility="{x:Bind ViewModel.HasNextMatch, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <Grid RowSpacing="22">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Style="{StaticResource DarkPillStyle}">
+                                <TextBlock Text="SIRADAKİ MAÇ" FontSize="10" FontWeight="Bold"
+                                           Foreground="White" CharacterSpacing="90" />
+                            </Border>
+                            <Border Style="{StaticResource DarkPillStyle}">
+                                <TextBlock Text="{x:Bind ViewModel.NextMatch.League, Mode=OneWay}"
+                                           FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.NextMatchDateText, Mode=OneWay}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontSize="12" Foreground="#CCFFFFFF" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Spacing="10" HorizontalAlignment="Center">
+                            <Border Width="76" Height="76" CornerRadius="38" Background="#1AFFFFFF" Padding="12">
+                                <Image Stretch="Uniform"
+                                       Source="{x:Bind ViewModel.NextMatch.HomeBadge, Mode=OneWay, Converter={StaticResource ImageUrl}}" />
+                            </Border>
+                            <TextBlock Text="{x:Bind ViewModel.NextMatch.HomeTeam, Mode=OneWay}"
+                                       Foreground="White" FontSize="15" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="220" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MinWidth="150">
+                            <TextBlock Text="{x:Bind ViewModel.CountdownText, Mode=OneWay}"
+                                       Foreground="{StaticResource GsYellowBrush}"
+                                       FontFamily="{StaticResource DisplayFont}"
+                                       FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+                            <TextBlock Text="kaldı" Foreground="#AAFFFFFF" FontSize="11"
+                                       HorizontalAlignment="Center" />
+                            <Border Background="#22FFFFFF" CornerRadius="999" Padding="14,5"
+                                    HorizontalAlignment="Center" Margin="0,4,0,0">
+                                <TextBlock Text="VS" FontSize="11" FontWeight="Bold"
+                                           Foreground="White" CharacterSpacing="120" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="10" HorizontalAlignment="Center">
+                            <Border Width="76" Height="76" CornerRadius="38" Background="#1AFFFFFF" Padding="12">
+                                <Image Stretch="Uniform"
+                                       Source="{x:Bind ViewModel.NextMatch.AwayBadge, Mode=OneWay, Converter={StaticResource ImageUrl}}" />
+                            </Border>
+                            <TextBlock Text="{x:Bind ViewModel.NextMatch.AwayTeam, Mode=OneWay}"
+                                       Foreground="White" FontSize="15" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="220" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8"
+                                HorizontalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.NextMatch.Venue, Mode=OneWay}"
+                                   FontSize="12" Foreground="#CCFFFFFF" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Sonuçlar -->
+            <Grid Margin="0,6,0,0">
+                <TextBlock Text="Son Maçlar" Style="{StaticResource SectionTitleStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.FormText, Mode=OneWay}"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                           Style="{StaticResource MutedStyle}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Results}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:Fixture">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,5" Padding="18,12">
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="86" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="{x:Bind Kickoff, Converter={StaticResource ShortDate}}"
+                                           Style="{StaticResource MutedStyle}" VerticalAlignment="Center"
+                                           TextWrapping="Wrap" />
+
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind HomeTeam}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind AwayTeam}" FontSize="12"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="2" Text="{x:Bind ScoreText}"
+                                           FontFamily="{StaticResource DisplayFont}"
+                                           FontSize="18" FontWeight="Bold"
+                                           Foreground="{StaticResource InkBrush}"
+                                           VerticalAlignment="Center" />
+
+                                <Border Grid.Column="3" Width="30" Height="30" CornerRadius="15"
+                                        Background="{x:Bind ResultLetter, Converter={StaticResource ResultToBrush}}"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind ResultLetter}" Foreground="White"
+                                               FontSize="12" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="Henüz maç sonucu yok."
+                       Style="{StaticResource MutedStyle}" HorizontalAlignment="Center" Margin="0,12"
+                       Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

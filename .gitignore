@@ -1,0 +1,30 @@
+# .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.idea/
+
+# Test / coverage
+TestResults/
+coverage/
+
+# Paketler
+*.zip
+*.msix
+*.msixbundle
+*.appx
+
+# Araçlar
+.vscode/
+__pycache__/
+*.pyc
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+# Yerel ayarlar
+.env

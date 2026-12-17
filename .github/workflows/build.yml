@@ -1,0 +1,73 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Çekirdek testleri
+        run: dotnet run --project tests/ForzaX.Core.Tests/ForzaX.Core.Tests.csproj -c Release
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Derle ve yayınla
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $env:GITHUB_REF -replace '^refs/tags/v', ''
+          } else {
+            "0.0.0-ci.${{ github.run_number }}"
+          }
+          dotnet publish src/ForzaX.App/ForzaX.App.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:Platform=x64 `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:WindowsPackageType=None `
+            -p:Version=$version `
+            -o publish
+
+      - name: Paketle
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath forzaX-win-x64.zip -Force
+
+      - name: Artefaktı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: forzaX-win-x64
+          path: forzaX-win-x64.zip
+          retention-days: 14
+
+      - name: Sürüm yayınla
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: forzaX-win-x64.zip
+          generate_release_notes: true
+          draft: false

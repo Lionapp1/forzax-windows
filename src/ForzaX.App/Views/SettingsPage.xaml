@@ -1,0 +1,128 @@
+<Page
+    x:Class="ForzaX.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,26,32,44" Spacing="16" MaxWidth="900" HorizontalAlignment="Stretch">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Ayarlar" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Uygulamayı kendine göre ayarla." Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+
+            <!-- Haber yenileme -->
+            <Border Style="{StaticResource CardStyle}" Padding="22">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Haber yenileme" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="Haberler kaç dakikada bir kendini yenilesin?"
+                                   Style="{StaticResource MutedStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" Width="150" VerticalAlignment="Center"
+                              ItemsSource="{x:Bind ViewModel.RefreshOptions}"
+                              SelectedIndex="{x:Bind ViewModel.RefreshIndex, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
+            <!-- Güncellemeler -->
+            <Border Style="{StaticResource CardStyle}" Padding="22">
+                <StackPanel Spacing="14">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Güncellemeler" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind ViewModel.VersionText}" Style="{StaticResource MutedStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <ProgressRing Width="18" Height="18"
+                                          IsActive="{x:Bind ViewModel.IsChecking, Mode=OneWay}" />
+                            <Button Content="Kontrol et" Command="{x:Bind ViewModel.CheckUpdatesCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{x:Bind ViewModel.UpdateStatus, Mode=OneWay}"
+                               Style="{StaticResource MutedStyle}" TextWrapping="Wrap" />
+
+                    <ProgressBar Maximum="1" Value="{x:Bind ViewModel.DownloadProgress, Mode=OneWay}"
+                                 Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10"
+                                Visibility="{x:Bind ViewModel.HasUpdate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <Button Content="İndir ve kur" Style="{StaticResource AccentButtonStyle}"
+                                Command="{x:Bind ViewModel.InstallUpdateCommand}" />
+                        <Button Content="Sürüm notları" Command="{x:Bind ViewModel.OpenReleasesCommand}" />
+                    </StackPanel>
+
+                    <Expander Header="Sürüm notları" HorizontalAlignment="Stretch" IsExpanded="False"
+                              Visibility="{x:Bind ViewModel.HasNotes, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{x:Bind ViewModel.UpdateNotes, Mode=OneWay}"
+                                   TextWrapping="Wrap" FontSize="13" IsTextSelectionEnabled="True" />
+                    </Expander>
+
+                    <ToggleSwitch Header="Açılışta güncellemeleri kontrol et"
+                                  IsOn="{x:Bind ViewModel.CheckUpdatesOnStartup, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Veri -->
+            <Border Style="{StaticResource CardStyle}" Padding="22">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Veri ve önbellek" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="Haberler, fikstür ve puan durumu önbellekte tutulur; bağlantı koptuğunda son hâliyle açılır."
+                                   Style="{StaticResource MutedStyle}" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind ViewModel.CacheStatus, Mode=OneWay}"
+                                   Style="{StaticResource MutedStyle}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Önbelleği temizle"
+                            Command="{x:Bind ViewModel.ClearCacheCommand}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Hakkında -->
+            <Border Style="{StaticResource CardStyle}" Padding="22">
+                <StackPanel Spacing="14">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Image Source="ms-appx:///Assets/forzaX-64.png" Width="48" Height="48" />
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="forzaX" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Text="{x:Bind ViewModel.VersionText}" Style="{StaticResource MutedStyle}" />
+                            <TextBlock Text="Galatasaray haberleri, fikstür ve puan durumu."
+                                       Style="{StaticResource MutedStyle}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource MutedStyle}" TextWrapping="Wrap"
+                               Text="Kaynaklar: Galatasaray.org · Google Haberler · Hürriyet · Sabah · Habertürk · ESPN · TheSportsDB" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="GitHub" Command="{x:Bind ViewModel.OpenRepoCommand}" />
+                        <Button Content="Sürümler" Command="{x:Bind ViewModel.OpenReleasesCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource MutedStyle}" TextWrapping="Wrap"
+                               Text="Resmî olmayan taraftar uygulaması. Galatasaray Spor Kulübü ile bağlantılı değildir." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
