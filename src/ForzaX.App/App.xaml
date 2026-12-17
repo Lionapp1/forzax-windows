@@ -54,14 +54,14 @@
             <FontFamily x:Key="TextFont">Segoe UI Variable Text</FontFamily>
 
             <!-- Dönüştürücüler -->
-            <BoolToVisibilityConverter x:Key="BoolToVisibility" />
-            <BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
-            <TimeAgoConverter x:Key="TimeAgo" />
-            <ImageUrlConverter x:Key="ImageUrl" />
-            <ResultToBrushConverter x:Key="ResultToBrush" />
-            <GalatasarayRowBrushConverter x:Key="GsRowBrush" />
-            <IntToTextConverter x:Key="IntText" />
-            <ShortDateConverter x:Key="ShortDate" />
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <converters:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
+            <converters:TimeAgoConverter x:Key="TimeAgo" />
+            <converters:ImageUrlConverter x:Key="ImageUrl" />
+            <converters:ResultToBrushConverter x:Key="ResultToBrush" />
+            <converters:GalatasarayRowBrushConverter x:Key="GsRowBrush" />
+            <converters:IntToTextConverter x:Key="IntText" />
+            <converters:ShortDateConverter x:Key="ShortDate" />
 
             <!-- Tipografi -->
             <Style x:Key="PageTitleStyle" TargetType="TextBlock">
