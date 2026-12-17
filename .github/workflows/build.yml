@@ -48,6 +48,7 @@ jobs:
           dotnet publish src/ForzaX.App/ForzaX.App.csproj `
             -c Release -r win-x64 --self-contained true `
             -p:Platform=x64 `
+            -p:UseXamlCompilerExecutable=false `
             -p:WindowsAppSDKSelfContained=true `
             -p:WindowsPackageType=None `
             -p:Version=$version `
