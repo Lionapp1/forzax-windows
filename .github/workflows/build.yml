@@ -37,6 +37,8 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - uses: microsoft/setup-msbuild@v2
+
       - name: Derle ve yayınla
         shell: pwsh
         run: |
@@ -45,14 +47,13 @@ jobs:
           } else {
             "0.0.0-ci.${{ github.run_number }}"
           }
-          dotnet publish src/ForzaX.App/ForzaX.App.csproj `
-            -c Release -r win-x64 --self-contained true `
-            -p:Platform=x64 `
-            -p:UseXamlCompilerExecutable=false `
-            -p:WindowsAppSDKSelfContained=true `
-            -p:WindowsPackageType=None `
-            -p:Version=$version `
-            -o publish
+          msbuild src/ForzaX.App/ForzaX.App.csproj /restore /m `
+            /p:Configuration=Release /p:Platform=x64 `
+            /p:RuntimeIdentifier=win-x64 /p:SelfContained=true `
+            /p:WindowsAppSDKSelfContained=true /p:WindowsPackageType=None `
+            /p:Version=$version `
+            /p:PublishDir="$PWD\publish\" `
+            /t:Publish /v:minimal
 
       - name: Paketle
         shell: pwsh
