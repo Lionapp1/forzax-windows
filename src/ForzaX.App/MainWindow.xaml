@@ -36,8 +36,9 @@
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
             IsTitleBarAutoPaddingEnabled="False"
-            PaneDisplayMode="Left"
-            IsPaneOpen="True"
+            PaneDisplayMode="LeftCompact"
+            IsPaneToggleButtonVisible="False"
+            IsPaneOpen="False"
             ItemInvoked="NavView_ItemInvoked"
             Loaded="NavView_Loaded">
 

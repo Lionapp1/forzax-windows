@@ -57,8 +57,11 @@
                             <StackPanel Spacing="8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Border Style="{StaticResource DarkPillStyle}">
-                                        <TextBlock Text="forzaX ÖZEL" FontSize="10" FontWeight="Bold"
-                                                   Foreground="White" CharacterSpacing="90" />
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <FontIcon Glyph="&#xE734;" FontSize="9" Foreground="White" />
+                                            <TextBlock Text="forzaX ÖZEL" FontSize="10" FontWeight="Bold"
+                                                       Foreground="White" CharacterSpacing="90" />
+                                        </StackPanel>
                                     </Border>
                                     <TextBlock Text="{x:Bind ViewModel.DigestTimeText, Mode=OneWay}"
                                                FontSize="11" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
@@ -134,10 +137,14 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Width="38" Height="38" CornerRadius="19"
                                         Background="{StaticResource SoftRedBrush}">
-                                    <TextBlock Text="{x:Bind SourceInitial}"
-                                               FontFamily="{StaticResource DisplayFont}"
-                                               FontSize="14" Foreground="{StaticResource GsRedBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Grid>
+                                        <TextBlock Text="{x:Bind SourceInitial}"
+                                                   FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="14" Foreground="{StaticResource GsRedBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Image Stretch="Uniform" Margin="7"
+                                               Source="{x:Bind SourceIconUrl, Converter={StaticResource ImageUrl}}" />
+                                    </Grid>
                                 </Border>
                                 <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Source}" FontSize="13" FontWeight="SemiBold"

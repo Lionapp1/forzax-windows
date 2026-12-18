@@ -35,5 +35,11 @@ public sealed record NewsItem
         string.IsNullOrWhiteSpace(Source) ? "?" : Source.Trim()[..1].ToUpperInvariant();
 
     [JsonIgnore]
+    public string? SourceIconUrl =>
+        Uri.TryCreate(Url, UriKind.Absolute, out var uri)
+            ? $"https://www.google.com/s2/favicons?domain={uri.Host}&sz=64"
+            : null;
+
+    [JsonIgnore]
     public string CategoryLabel => Category ?? KindLabel;
 }

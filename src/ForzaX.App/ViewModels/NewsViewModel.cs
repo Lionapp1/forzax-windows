@@ -16,6 +16,7 @@ public partial class NewsViewModel : ObservableObject
     private readonly DispatcherQueue _dispatcher;
     private readonly List<NewsItem> _all = new();
     private DispatcherQueueTimer? _timer;
+    private string _lastSignature = "";
 
     public ObservableCollection<NewsItem> VisibleItems { get; } = new();
     public ObservableCollection<string> DigestHighlights { get; } = new();
@@ -55,8 +56,6 @@ public partial class NewsViewModel : ObservableObject
         try
         {
             var result = await _news.GetNewsAsync(force);
-            _all.Clear();
-            _all.AddRange(result.Items);
 
             LastUpdatedText = result.UpdatedAt == DateTimeOffset.MinValue
                 ? ""
@@ -68,7 +67,16 @@ public partial class NewsViewModel : ObservableObject
                 ErrorMessage = "Haberler yüklenemedi. İnternet bağlantını kontrol et.";
             }
 
-            ApplyFilter();
+            // İçerik değişmediyse listeyi yeniden kurma: akış zıplamasın, kaydırma konumu korunsun.
+            var signature = Signature(result.Items);
+            if (signature != _lastSignature)
+            {
+                _lastSignature = signature;
+                _all.Clear();
+                _all.AddRange(result.Items);
+                ApplyFilter();
+            }
+
             RefreshDigest();
         }
         catch (Exception)
@@ -86,19 +94,24 @@ public partial class NewsViewModel : ObservableObject
     private void RefreshDigest()
     {
         var digest = _editorial.GetDigest(_all, DateTimeOffset.Now);
+        if (digest is null) return;
+
+        var changed = LatestDigest?.GeneratedAt != digest.GeneratedAt;
         LatestDigest = digest;
-        HasDigest = digest is not null;
-        DigestTitle = digest?.Title ?? "";
-        DigestIntro = digest?.Intro ?? "";
-        DigestTimeText = digest is null ? "" : $"forzaX Özel · {digest.GeneratedAtText}";
+        HasDigest = true;
+        DigestTitle = digest.Title;
+        DigestIntro = digest.Intro;
+        DigestTimeText = $"forzaX Özel · {digest.GeneratedAtText}";
+
+        if (!changed) return;
 
         DigestHighlights.Clear();
-        if (digest is not null)
-        {
-            foreach (var entry in digest.Entries.Take(3))
-                DigestHighlights.Add(entry.Title);
-        }
+        foreach (var entry in digest.Entries.Take(3))
+            DigestHighlights.Add(entry.Title);
     }
+
+    private static string Signature(IReadOnlyList<NewsItem> items) =>
+        $"{items.Count}:{string.Join("|", items.Select(i => i.Id))}";
 
     public void StartAutoRefresh(int minutes)
     {
