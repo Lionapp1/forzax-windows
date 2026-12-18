@@ -117,6 +117,10 @@ public sealed class ArticleReaderService
         if (blocks.Count == 0 && best is not null && best.LocalName != "body")
             blocks = ExtractBlocks(doc.Body!);
 
+        // Sayfa başlığı ilk paragraf olarak tekrar etmesin.
+        if (blocks.Count > 0 && TitleKey(blocks[0].Text) == TitleKey(title))
+            blocks.RemoveAt(0);
+
         return new ArticleContent
         {
             Url = url,
@@ -183,7 +187,7 @@ public sealed class ArticleReaderService
 
             var minimum = kind == ArticleBlockKind.Heading ? 3 : 40;
             if (text.Length < minimum) continue;
-            if (IsBoilerplate(text)) continue;
+            if (IsBoilerplate(text) || IsCaption(text)) continue;
             if (blocks.Count > 0 && blocks[^1].Text == text) continue;
             if (blocks.Count > 0 && blocks[^1].Text.Contains(text, StringComparison.Ordinal) && text.Length < 80) continue;
 
@@ -191,7 +195,46 @@ public sealed class ArticleReaderService
             if (blocks.Count >= MaxBlocks) break;
         }
 
+        // Paragraf etiketi kullanmayan siteler için: sadece metin içeren div'leri topla.
+        if (blocks.Count < 3)
+        {
+            foreach (var div in container.QuerySelectorAll("div"))
+            {
+                if (blocks.Count >= MaxBlocks) break;
+                if (div.Children.Any(c => c.LocalName is "p" or "div" or "article" or "section" or "ul" or "ol"))
+                    continue;
+                if (div.Ancestors<IElement>().Any(IsBadContainer)) continue;
+
+                var text = CleanText(div.TextContent);
+                if (text.Length < 80 || IsBoilerplate(text) || IsCaption(text)) continue;
+                if (blocks.Any(b => b.Text == text || b.Text.Contains(text, StringComparison.Ordinal))) continue;
+
+                blocks.Add(new ArticleBlock(ArticleBlockKind.Paragraph, text));
+            }
+        }
+
         return blocks;
+    }
+
+    private static bool IsCaption(string text)
+    {
+        var lower = TurkishText.Lower(text);
+        if (lower.Length <= 3) return true;
+        return lower.StartsWith("fotoğraf:")
+               || lower.StartsWith("foto:")
+               || lower.StartsWith("görsel:")
+               || lower.StartsWith("aa)")
+               || lower.StartsWith("(aa")
+               || lower.StartsWith("dha)")
+               || lower.StartsWith("iha)")
+               || lower is "aa" or "dha" or "iha" or "reklam";
+    }
+
+    private static string TitleKey(string text)
+    {
+        var lower = TurkishText.Lower(text);
+        var chars = lower.Where(char.IsLetterOrDigit).ToArray();
+        return new string(chars);
     }
 
     private static bool IsBadContainer(IElement element)

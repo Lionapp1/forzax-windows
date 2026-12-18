@@ -31,13 +31,15 @@ public sealed class NewsService
     public static IReadOnlyList<NewsSource> DefaultSources { get; } = new NewsSource[]
     {
         new("Galatasaray.org", "https://www.galatasaray.org/xml/gs.rss", IsOfficial: true),
-        new("Google Haberler",
-            "https://news.google.com/rss/search?q=Galatasaray&hl=tr&gl=TR&ceid=TR:tr",
-            UseSummary: false),
         new("Hürriyet", "https://www.hurriyet.com.tr/rss/spor", FilterGalatasaray: true),
+        new("Habertürk", "https://www.haberturk.com/rss/spor.xml", FilterGalatasaray: true),
         new("Sabah", "https://www.sabah.com.tr/rss/spor.xml", FilterGalatasaray: true),
-        new("Habertürk", "https://www.haberturk.com/rss/spor.xml", FilterGalatasaray: true)
+        new("Ajansspor", "https://www.ajansspor.com/rss", FilterGalatasaray: true),
+        new("Fotomaç", "https://www.fotomac.com.tr/rss/galatasaray.xml")
     };
+
+    /// <summary>Tek bir kaynağın akışı ele geçirmemesi için kaynak başına üst sınır.</summary>
+    public const int MaxItemsPerSource = 30;
 
     private static readonly string[] GalatasarayKeywords =
     {
@@ -137,7 +139,13 @@ public sealed class NewsService
         var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var merged = new List<NewsItem>();
 
-        foreach (var item in items
+        // Kaynak başına sınır: tek bir besleme tüm akışı doldurmasın.
+        var capped = items
+            .GroupBy(i => i.Source)
+            .SelectMany(g => g.OrderByDescending(i => i.PublishedAt).Take(MaxItemsPerSource))
+            .ToList();
+
+        foreach (var item in capped
                      .OrderByDescending(i => i.Kind == NewsKind.Club)
                      .ThenByDescending(i => i.HasImage)
                      .ThenByDescending(i => i.PublishedAt))

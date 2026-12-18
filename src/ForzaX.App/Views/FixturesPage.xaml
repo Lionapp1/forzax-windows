@@ -7,7 +7,6 @@
     Background="Transparent">
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
-        <Grid MaxWidth="1400" HorizontalAlignment="Center">
         <StackPanel Padding="32,26,32,44" Spacing="20">
 
             <!-- Başlık -->
@@ -122,6 +121,52 @@
                 </Grid>
             </Border>
 
+            <!-- Sezon özeti -->
+            <Grid ColumnSpacing="10"
+                  Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="OYNANAN" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.PlayedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="GALİBİYET" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.WinsText, Mode=OneWay}" Style="{StaticResource StatValueStyle}"
+                                   Foreground="#1B7A43" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="BERABERLİK" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.DrawsText, Mode=OneWay}" Style="{StaticResource StatValueStyle}"
+                                   Foreground="#BE8A00" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="MAĞLUBİYET" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.LossesText, Mode=OneWay}" Style="{StaticResource StatValueStyle}"
+                                   Foreground="#AA262F" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="GOL" Style="{StaticResource StatLabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.GoalsText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- Sonuçlar -->
             <Grid Margin="0,6,0,0">
                 <TextBlock Text="Son Maçlar" Style="{StaticResource SectionTitleStyle}" />
@@ -178,6 +223,5 @@
                        Style="{StaticResource MutedStyle}" HorizontalAlignment="Center" Margin="0,12"
                        Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
         </StackPanel>
-        </Grid>
     </ScrollViewer>
 </Page>

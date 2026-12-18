@@ -28,6 +28,11 @@ public partial class FixturesViewModel : ObservableObject
     [ObservableProperty] private string _lastUpdatedText = "";
     [ObservableProperty] private string _formText = "";
     [ObservableProperty] private bool _hasResults;
+    [ObservableProperty] private string _playedText = "0";
+    [ObservableProperty] private string _winsText = "0";
+    [ObservableProperty] private string _drawsText = "0";
+    [ObservableProperty] private string _lossesText = "0";
+    [ObservableProperty] private string _goalsText = "0 - 0";
 
     public FixturesViewModel(FixtureService fixtures, DispatcherQueue dispatcher)
     {
@@ -58,7 +63,14 @@ public partial class FixturesViewModel : ObservableObject
 
             FormText = result.Results.Count == 0
                 ? ""
-                : "Son 5: " + string.Join(" · ", result.Results.Take(5).Select(f => f.ResultLetter));
+                : "Son 5: " + string.Join(" · ", result.Results.Take(5).Select(f => f.ResultLetter).Reverse());
+
+            var played = result.Results.Where(f => f.HasScore).ToList();
+            PlayedText = played.Count.ToString();
+            WinsText = played.Count(f => f.ResultLetter == "G").ToString();
+            DrawsText = played.Count(f => f.ResultLetter == "B").ToString();
+            LossesText = played.Count(f => f.ResultLetter == "M").ToString();
+            GoalsText = $"{played.Sum(f => f.GalatasarayScore ?? 0)} - {played.Sum(f => f.OpponentScore ?? 0)}";
 
             LastUpdatedText = result.UpdatedAt == DateTimeOffset.MinValue
                 ? ""

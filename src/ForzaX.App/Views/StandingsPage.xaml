@@ -7,7 +7,6 @@
     Background="Transparent">
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
-        <Grid MaxWidth="1400" HorizontalAlignment="Center">
         <StackPanel Padding="32,26,32,44" Spacing="16">
 
             <Grid ColumnSpacing="12">
@@ -124,6 +123,5 @@
             <TextBlock Text="Veri: ESPN · O: oynanan, G: galibiyet, B: beraberlik, M: mağlubiyet, AV: averaj, P: puan"
                        Style="{StaticResource MutedStyle}" />
         </StackPanel>
-        </Grid>
     </ScrollViewer>
 </Page>

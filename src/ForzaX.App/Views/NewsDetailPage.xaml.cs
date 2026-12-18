@@ -101,7 +101,7 @@ public sealed partial class NewsDetailPage : Page
                 paragraph.Margin = new Thickness(16, 4, 0, 18);
                 break;
             default:
-                run.FontSize = 16;
+                run.FontSize = 17;
                 paragraph.Margin = new Thickness(0, 0, 0, 16);
                 break;
         }

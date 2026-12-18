@@ -49,4 +49,12 @@ public sealed record Fixture
         "M" => "Mağlubiyet",
         _ => string.Empty
     };
+
+    [JsonIgnore]
+    public int? GalatasarayScore =>
+        HasScore ? (IsGalatasarayHome ? HomeScore : AwayScore) : null;
+
+    [JsonIgnore]
+    public int? OpponentScore =>
+        HasScore ? (IsGalatasarayHome ? AwayScore : HomeScore) : null;
 }

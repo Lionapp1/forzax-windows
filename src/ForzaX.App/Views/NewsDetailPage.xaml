@@ -53,7 +53,7 @@
 
                 <RichTextBlock x:Name="ArticleText"
                                FontFamily="{StaticResource TextFont}"
-                               FontSize="16" LineHeight="30"
+                               FontSize="17" LineHeight="31"
                                Foreground="{StaticResource InkBrush}"
                                TextWrapping="Wrap"
                                IsTextSelectionEnabled="True" />
