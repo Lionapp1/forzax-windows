@@ -5,8 +5,8 @@
     Background="Transparent">
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
-        <Grid MaxWidth="920" HorizontalAlignment="Center">
-            <StackPanel Padding="32,20,32,48" Spacing="18">
+        <Grid>
+            <StackPanel Padding="40,20,40,48" Spacing="18">
 
                 <Button Click="Back_Click" Background="Transparent" BorderThickness="0" Padding="8,4"
                         HorizontalAlignment="Left">
@@ -17,83 +17,114 @@
                 </Button>
 
                 <!-- Profil -->
-                <Grid ColumnSpacing="24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+                <Border CornerRadius="24" Padding="30" Background="{StaticResource BrandGradientBrush}">
+                    <Grid ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <Grid Width="170" Height="170">
-                        <Border CornerRadius="85" Background="{StaticResource SoftRedBrush}" />
-                        <TextBlock x:Name="InitialsText" FontFamily="{StaticResource DisplayFont}"
-                                   FontSize="46" FontWeight="Bold" Foreground="{StaticResource GsRedBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border CornerRadius="85">
-                            <Border.Background>
-                                <ImageBrush x:Name="PhotoBrush" Stretch="UniformToFill" />
-                            </Border.Background>
-                        </Border>
-                    </Grid>
-
-                    <StackPanel Grid.Column="1" Spacing="9" VerticalAlignment="Center">
-                        <TextBlock x:Name="NameText" FontFamily="{StaticResource DisplayFont}"
-                                   FontSize="36" FontWeight="Bold" LineHeight="42"
-                                   Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" />
-                        <TextBlock x:Name="TeamText" FontSize="15" Foreground="{StaticResource MutedTextBrush}"
-                                   TextWrapping="Wrap" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Border Style="{StaticResource SourcePillStyle}">
-                                <TextBlock x:Name="PositionPill" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource GsRedBrush}" />
-                            </Border>
-                            <Border Style="{StaticResource CategoryPillStyle}">
-                                <TextBlock x:Name="NationalityPill" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="#8A6400" />
-                            </Border>
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <TextBlock x:Name="NameText" FontFamily="{StaticResource DisplayFont}"
+                                       FontSize="40" FontWeight="Bold" LineHeight="46"
+                                       Foreground="White" TextWrapping="Wrap" />
+                            <TextBlock x:Name="AlternateText" FontSize="13" Foreground="#99FFFFFF"
+                                       TextWrapping="Wrap" Visibility="Collapsed" />
+                            <TextBlock x:Name="TeamText" FontSize="15" Foreground="#CCFFFFFF"
+                                       TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Border Style="{StaticResource DarkPillStyle}">
+                                    <TextBlock x:Name="PositionPill" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="White" />
+                                </Border>
+                                <Border Style="{StaticResource DarkPillStyle}">
+                                    <TextBlock x:Name="NationalityPill" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="White" />
+                                </Border>
+                                <Border x:Name="StatusPillBorder" Style="{StaticResource DarkPillStyle}"
+                                        Visibility="Collapsed">
+                                    <TextBlock x:Name="StatusPill" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="White" />
+                                </Border>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
-                </Grid>
+
+                        <Grid Grid.Column="1" Width="230" Height="230">
+                            <TextBlock x:Name="InitialsText" FontFamily="{StaticResource DisplayFont}"
+                                       FontSize="64" FontWeight="Bold" Foreground="#33FFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image x:Name="PhotoImage" Stretch="Uniform" />
+                        </Grid>
+                    </Grid>
+                </Border>
 
                 <ProgressRing x:Name="DetailRing" Width="22" Height="22" IsActive="False"
                               HorizontalAlignment="Left" />
 
                 <!-- Bilgiler -->
-                <Grid ColumnSpacing="10">
+                <Grid ColumnSpacing="10" RowSpacing="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
                     <Border Style="{StaticResource CardStyle}" Padding="16">
                         <StackPanel Spacing="4">
-                            <TextBlock Text="DOĞUM" Style="{StaticResource StatLabelStyle}" />
+                            <TextBlock Text="DOĞUM TARİHİ" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock x:Name="BirthText" Style="{StaticResource StatValueStyle}" FontSize="16"
                                        TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16">
                         <StackPanel Spacing="4">
+                            <TextBlock Text="DOĞUM YERİ" Style="{StaticResource StatLabelStyle}" />
+                            <TextBlock x:Name="BirthPlaceText" Style="{StaticResource StatValueStyle}" FontSize="16"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                        <StackPanel Spacing="4">
                             <TextBlock Text="YAŞ" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock x:Name="AgeText" Style="{StaticResource StatValueStyle}" />
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                    <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="16">
                         <StackPanel Spacing="4">
                             <TextBlock Text="BOY" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock x:Name="HeightText" Style="{StaticResource StatValueStyle}" FontSize="16"
                                        TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="16">
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16">
                         <StackPanel Spacing="4">
                             <TextBlock Text="KİLO" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock x:Name="WeightText" Style="{StaticResource StatValueStyle}" FontSize="16"
                                        TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="UYRUK" Style="{StaticResource StatLabelStyle}" />
+                            <TextBlock x:Name="NationalityText" Style="{StaticResource StatValueStyle}" FontSize="16"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
+
+                <!-- Bağlantılar -->
+                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left">
+                    <HyperlinkButton x:Name="InstagramButton" Content="Instagram" Visibility="Collapsed" />
+                    <HyperlinkButton x:Name="TwitterButton" Content="X" Visibility="Collapsed" />
+                    <HyperlinkButton x:Name="FacebookButton" Content="Facebook" Visibility="Collapsed" />
+                    <HyperlinkButton x:Name="WebsiteButton" Content="Web sitesi" Visibility="Collapsed" />
+                    <HyperlinkButton x:Name="EspnButton" Content="ESPN" Visibility="Collapsed" />
+                    <HyperlinkButton x:Name="TsdbButton" Content="TheSportsDB" Visibility="Collapsed" />
+                </StackPanel>
 
                 <!-- Hakkında -->
                 <Border Style="{StaticResource CardStyle}" Padding="24">
@@ -104,9 +135,6 @@
                                    TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                     </StackPanel>
                 </Border>
-
-                <Button x:Name="EspnButton" Content="ESPN profilini aç" Click="Espn_Click"
-                        Visibility="Collapsed" HorizontalAlignment="Left" />
             </StackPanel>
         </Grid>
     </ScrollViewer>

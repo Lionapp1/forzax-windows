@@ -11,8 +11,7 @@
             x:Name="NewsList"
             Background="Transparent"
             Padding="0"
-            MaxWidth="880"
-            HorizontalAlignment="Center"
+            
             SelectionMode="None"
             IsItemClickEnabled="True"
             ItemClick="NewsList_ItemClick"
@@ -173,7 +172,7 @@
                                        Visibility="{x:Bind HasSummary, Converter={StaticResource BoolToVisibility}}" />
 
                             <!-- Kapak -->
-                            <Border Height="210" CornerRadius="14" Background="{StaticResource CardFallbackBrush}"
+                            <Border Height="240" CornerRadius="14" Background="{StaticResource CardFallbackBrush}"
                                     Visibility="{x:Bind HasImage, Converter={StaticResource BoolToVisibility}}">
                                 <Grid>
                                     <Border Width="58" Height="58" CornerRadius="29" Background="#B3FFFFFF"

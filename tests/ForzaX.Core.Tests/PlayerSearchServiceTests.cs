@@ -35,7 +35,9 @@ public class PlayerSearchServiceTests
         {"players":[
           {"strPlayer":"Mauro Icardi","strTeam":"Galatasaray","strNationality":"Argentina",
            "strPosition":"Forward","dateBorn":"1993-02-19","strThumb":"https://img.test/icardi-big.png",
-           "strHeight":"1.81 m (5 ft 11 in)","strWeight":"75 kg",
+           "strCutout":"https://img.test/icardi-cutout.png","strHeight":"1.81 m (5 ft 11 in)",
+           "strWeight":"75 kg","strBirthLocation":"Rosario, Argentina","strStatus":"Active",
+           "strInstagram":"www.instagram.com/mauroicardi","idESPN":"167411",
            "strDescriptionTR":"Mauro Icardi, Arjantinli profesyonel futbolcudur."}
         ]}
         """;
@@ -102,5 +104,10 @@ public class PlayerSearchServiceTests
         Assert.Equal("75 kg", detailed.Weight);
         Assert.Contains("Arjantinli", detailed.Description);
         Assert.Equal("https://img.test/icardi-big.png", detailed.PhotoUrl);
+        Assert.Equal("https://img.test/icardi-cutout.png", detailed.CutoutUrl);
+        Assert.Equal("https://img.test/icardi-cutout.png", detailed.DetailPhotoUrl);
+        Assert.Equal("Rosario, Argentina", detailed.BirthPlace);
+        Assert.Equal("https://www.instagram.com/mauroicardi", detailed.InstagramUrl);
+        Assert.Equal("https://www.espn.com/soccer/player/_/id/167411", detailed.EspnUrl);
     }
 }

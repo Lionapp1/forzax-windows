@@ -35,7 +35,12 @@ public class NewsServiceTests
           <item>
             <title>Galatasaray'dan flaş hamle</title>
             <link>https://press.test/gs</link>
+            <description>Kulüpten kısa bir açıklama geldi.</description>
             <pubDate>Thu, 17 Dec 2026 20:00:00 GMT</pubDate>
+          </item>
+          <item>
+            <title>Galatasaray boş haber</title>
+            <link>https://press.test/bos</link>
           </item>
         </channel></rss>
         """;
@@ -69,6 +74,7 @@ public class NewsServiceTests
         Assert.Equal("Futbol", transfer.Category);
         Assert.Equal("https://cdn.test/gs.jpg", transfer.ImageUrl);
         Assert.DoesNotContain(result.Items, i => i.Title.Contains("Fenerbahçe"));
+        Assert.DoesNotContain(result.Items, i => i.Title == "Galatasaray boş haber");
     }
 
     [Fact]

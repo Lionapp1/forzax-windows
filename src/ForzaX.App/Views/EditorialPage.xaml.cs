@@ -18,6 +18,8 @@ public sealed partial class EditorialPage : Page
     {
         base.OnNavigatedTo(e);
 
+        BackButton.Visibility = Frame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
+
         if (e.Parameter is EditorialDigest digest)
         {
             Show(digest);

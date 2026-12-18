@@ -16,10 +16,19 @@ public sealed record PlayerProfile
     public string? Height { get; init; }
     public string? Weight { get; init; }
     public string? PhotoUrl { get; init; }
+    public string? CutoutUrl { get; init; }
     public string? Description { get; init; }
     public string? EspnUrl { get; init; }
     public string? TsdbId { get; init; }
     public string Source { get; init; } = "";
+    public string? AlternateName { get; init; }
+    public string? BirthPlace { get; init; }
+    public string? Gender { get; init; }
+    public string? Status { get; init; }
+    public string? InstagramUrl { get; init; }
+    public string? TwitterUrl { get; init; }
+    public string? FacebookUrl { get; init; }
+    public string? WebsiteUrl { get; init; }
 
     [JsonIgnore]
     public string Initials
@@ -65,4 +74,15 @@ public sealed record PlayerProfile
 
     [JsonIgnore]
     public bool HasPhoto => !string.IsNullOrWhiteSpace(PhotoUrl);
+
+    [JsonIgnore]
+    public string DetailPhotoUrl =>
+        !string.IsNullOrWhiteSpace(CutoutUrl) ? CutoutUrl! : PhotoUrl ?? "";
+
+    [JsonIgnore]
+    public bool HasSocials =>
+        !string.IsNullOrWhiteSpace(InstagramUrl)
+        || !string.IsNullOrWhiteSpace(TwitterUrl)
+        || !string.IsNullOrWhiteSpace(FacebookUrl)
+        || !string.IsNullOrWhiteSpace(WebsiteUrl);
 }

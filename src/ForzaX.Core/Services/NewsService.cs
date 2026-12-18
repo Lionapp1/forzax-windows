@@ -68,7 +68,10 @@ public sealed class NewsService
             .Select(f => $"{f.Source.Name}: {f.Error}")
             .ToList();
 
-        var items = fetches.SelectMany(MapItems).ToList();
+        var items = fetches.SelectMany(MapItems)
+            // Ne özeti ne görseli olan boş haberleri akışa koyma.
+            .Where(i => i.Kind == NewsKind.Club || i.HasImage || i.HasSummary)
+            .ToList();
 
         if (items.Count == 0)
         {

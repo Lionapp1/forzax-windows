@@ -130,7 +130,17 @@ public sealed class PlayerSearchService
             Height = GetString(element, "strHeight") ?? player.Height,
             Weight = GetString(element, "strWeight") ?? player.Weight,
             PhotoUrl = GetString(element, "strThumb") ?? player.PhotoUrl,
-            Description = CleanDescription(description) ?? player.Description
+            CutoutUrl = GetString(element, "strCutout") ?? player.CutoutUrl,
+            Description = CleanDescription(description) ?? player.Description,
+            AlternateName = GetString(element, "strPlayerAlternate") ?? player.AlternateName,
+            BirthPlace = GetString(element, "strBirthLocation") ?? player.BirthPlace,
+            Gender = GetString(element, "strGender") ?? player.Gender,
+            Status = GetString(element, "strStatus") ?? player.Status,
+            InstagramUrl = SocialUrl(GetString(element, "strInstagram")) ?? player.InstagramUrl,
+            TwitterUrl = SocialUrl(GetString(element, "strTwitter")) ?? player.TwitterUrl,
+            FacebookUrl = SocialUrl(GetString(element, "strFacebook")) ?? player.FacebookUrl,
+            WebsiteUrl = SocialUrl(GetString(element, "strWebsite")) ?? player.WebsiteUrl,
+            EspnUrl = player.EspnUrl ?? BuildEspnUrl(GetString(element, "idESPN"))
         };
     }
 
@@ -265,4 +275,14 @@ public sealed class PlayerSearchService
         var text = description.Replace("\r\n", "\n").Trim();
         return text.Length > 4000 ? text[..4000] + "…" : text;
     }
+
+    private static string? SocialUrl(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        raw = raw.Trim();
+        return raw.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? raw : "https://" + raw;
+    }
+
+    private static string? BuildEspnUrl(string? espnId) =>
+        string.IsNullOrWhiteSpace(espnId) ? null : $"https://www.espn.com/soccer/player/_/id/{espnId}";
 }
