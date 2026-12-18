@@ -50,8 +50,14 @@
             <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
 
-            <FontFamily x:Key="DisplayFont">Segoe UI Variable Display</FontFamily>
-            <FontFamily x:Key="TextFont">Segoe UI Variable Text</FontFamily>
+            <FontFamily x:Key="DisplayFont">ms-appx:///Assets/Fonts/Sora-Bold.ttf#Sora</FontFamily>
+            <FontFamily x:Key="DisplaySemiBoldFont">ms-appx:///Assets/Fonts/Sora-SemiBold.ttf#Sora</FontFamily>
+            <FontFamily x:Key="TextFont">ms-appx:///Assets/Fonts/Inter-Regular.ttf#Inter</FontFamily>
+            <FontFamily x:Key="TextSemiBoldFont">ms-appx:///Assets/Fonts/Inter-SemiBold.ttf#Inter</FontFamily>
+
+            <Style TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
+            </Style>
 
             <!-- Dönüştürücüler -->
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
@@ -72,23 +78,26 @@
             </Style>
 
             <Style x:Key="PageSubtitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
             </Style>
 
             <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+                <Setter Property="FontFamily" Value="{StaticResource DisplaySemiBoldFont}" />
                 <Setter Property="FontSize" Value="19" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
             </Style>
 
             <Style x:Key="MutedStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
             </Style>
 
             <Style x:Key="BodyStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
@@ -102,6 +111,7 @@
             </Style>
 
             <Style x:Key="StatLabelStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
                 <Setter Property="FontSize" Value="10" />
                 <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
                 <Setter Property="CharacterSpacing" Value="60" />

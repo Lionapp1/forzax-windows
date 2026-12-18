@@ -68,6 +68,28 @@ public class ArticleReaderServiceTests
     }
 
     [Fact]
+    public void Uses_json_ld_article_body_when_available()
+    {
+        const string html = """
+            <html>
+            <head>
+              <script type="application/ld+json">
+              {"@type":"NewsArticle","headline":"Json haber",
+               "articleBody":"Birinci paragraf burada uzun uzun anlatılıyor ve yeterince uzun bir metin.\nİkinci paragraf da devam ediyor ve yine yeterince uzun bir metin içeriyor."}
+              </script>
+            </head>
+            <body><nav>menü</nav><div id="x"><p>Kısa.</p></div></body>
+            </html>
+            """;
+
+        var article = ArticleReaderService.Extract(ArticleUrl, html, "Yedek");
+
+        Assert.Equal(2, article.Blocks.Count);
+        Assert.StartsWith("Birinci", article.Blocks[0].Text);
+        Assert.StartsWith("İkinci", article.Blocks[1].Text);
+    }
+
+    [Fact]
     public async Task Caches_successful_articles()
     {
         using var temp = new TempDir();

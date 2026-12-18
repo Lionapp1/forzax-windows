@@ -4,14 +4,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
-using Windows.ApplicationModel.DataTransfer;
 
 namespace ForzaX.Views;
 
 public sealed partial class EditorialPage : Page
 {
-    private EditorialDigest? _digest;
-
     public EditorialPage()
     {
         InitializeComponent();
@@ -39,7 +36,6 @@ public sealed partial class EditorialPage : Page
 
     private void Show(EditorialDigest digest)
     {
-        _digest = digest;
         TitleText.Text = digest.Title;
         IntroText.Text = digest.Intro;
         GeneratedText.Text = digest.GeneratedAtText;
@@ -51,7 +47,6 @@ public sealed partial class EditorialPage : Page
 
     private async Task RefreshAsync(bool force)
     {
-        RefreshButton.IsEnabled = false;
         try
         {
             var news = await App.Services.News.GetNewsAsync();
@@ -71,28 +66,11 @@ public sealed partial class EditorialPage : Page
         {
             IntroText.Text = "Derleme yenilenemedi. İnternet bağlantını kontrol et.";
         }
-        finally
-        {
-            RefreshButton.IsEnabled = true;
-        }
     }
-
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = RefreshAsync(force: true);
 
     private void Back_Click(object sender, RoutedEventArgs e)
     {
         if (Frame.CanGoBack) Frame.GoBack();
-    }
-
-    private void Copy_Click(object sender, RoutedEventArgs e)
-    {
-        if (_digest is null) return;
-
-        var package = new DataPackage();
-        package.SetText(_digest.PlainText);
-        Clipboard.SetContent(package);
-
-        CopyButton.Content = "Kopyalandı ✓";
     }
 
     private void Entry_Tapped(object sender, TappedRoutedEventArgs e)

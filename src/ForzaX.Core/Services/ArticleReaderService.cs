@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
@@ -99,6 +100,9 @@ public sealed class ArticleReaderService
     /// <summary>HTML'den okunabilir içerik çıkarır. Ağ erişimi gerektirmez; test edilebilir.</summary>
     public static ArticleContent Extract(string url, string html, string fallbackTitle)
     {
+        // <br> etiketleri metin birleşiminde kelimeleri yapıştırmasın.
+        html = Regex.Replace(html, "<br\\s*/?>", " ", RegexOptions.IgnoreCase);
+
         var parser = new HtmlParser();
         var doc = parser.ParseDocument(html);
         var baseUri = Uri.TryCreate(url, UriKind.Absolute, out var parsed) ? parsed : null;
@@ -111,6 +115,9 @@ public sealed class ArticleReaderService
         var image = ResolveUrl(baseUri,
             MetaContent(doc, "og:image") ?? MetaContent(doc, "twitter:image"));
 
+        // JSON-LD articleBody, birçok sitede tam metni içerir; scriptler silinmeden önce oku.
+        var jsonLdBody = FindJsonLdArticleBody(doc);
+
         foreach (var element in doc.QuerySelectorAll(
                      "script,style,noscript,nav,header,footer,aside,form,iframe,svg,button,figcaption").ToList())
             element.Remove();
@@ -118,8 +125,22 @@ public sealed class ArticleReaderService
         var best = FindBestContainer(doc);
         var blocks = best is null ? new List<ArticleBlock>() : ExtractBlocks(best);
 
-        if (blocks.Count == 0 && best is not null && best.LocalName != "body")
+        if (best is not null && best.LocalName != "body" && blocks.Count == 0)
             blocks = ExtractBlocks(doc.Body!);
+
+        // Ana kapsayıcı yeterli metin vermediyse gövdedeki diğer paragrafları da topla.
+        if (blocks.Sum(b => b.Text.Length) < 600 && doc.Body is not null)
+        {
+            foreach (var extra in ExtractBlocks(doc.Body))
+            {
+                if (blocks.All(b => b.Text != extra.Text)) blocks.Add(extra);
+            }
+        }
+
+        // JSON-LD gövdesi daha uzunsa onu tercih et.
+        var jsonBlocks = SplitIntoBlocks(jsonLdBody).ToList();
+        if (jsonBlocks.Sum(b => b.Text.Length) > blocks.Sum(b => b.Text.Length))
+            blocks = jsonBlocks;
 
         // Sayfa başlığı ilk paragraf olarak tekrar etmesin.
         if (blocks.Count > 0 && TitleKey(blocks[0].Text) == TitleKey(title))
@@ -220,8 +241,92 @@ public sealed class ArticleReaderService
         return blocks;
     }
 
-    private static bool IsCaption(string text)
+    private static string? FindJsonLdArticleBody(IDocument doc)
     {
+        foreach (var script in doc.QuerySelectorAll("script[type='application/ld+json']"))
+        {
+            var raw = script.TextContent;
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+
+            try
+            {
+                using var json = JsonDocument.Parse(raw);
+                var body = FindArticleBody(json.RootElement);
+                if (!string.IsNullOrWhiteSpace(body)) return body;
+            }
+            catch (JsonException)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    private static string? FindArticleBody(JsonElement element)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (property.NameEquals("articleBody") && property.Value.ValueKind == JsonValueKind.String)
+                        return property.Value.GetString();
+
+                    var nested = FindArticleBody(property.Value);
+                    if (!string.IsNullOrWhiteSpace(nested)) return nested;
+                }
+                break;
+
+            case JsonValueKind.Array:
+                foreach (var child in element.EnumerateArray())
+                {
+                    var nested = FindArticleBody(child);
+                    if (!string.IsNullOrWhiteSpace(nested)) return nested;
+                }
+                break;
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<ArticleBlock> SplitIntoBlocks(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) yield break;
+
+        foreach (var part in Regex.Split(body, "\\n+"))
+        {
+            var text = CleanText(part);
+            if (text.Length < 40) continue;
+
+            foreach (var chunk in Chunk(text))
+                yield return new ArticleBlock(ArticleBlockKind.Paragraph, chunk);
+        }
+    }
+
+    private static IEnumerable<string> Chunk(string text, int max = 1100)
+    {
+        if (text.Length <= max)
+        {
+            yield return text;
+            yield break;
+        }
+
+        var start = 0;
+        while (start < text.Length)
+        {
+            var length = Math.Min(max, text.Length - start);
+            if (start + length < text.Length)
+            {
+                var cut = text.LastIndexOf(". ", start + length - 1, length, StringComparison.Ordinal);
+                if (cut > start + 200) length = cut - start + 1;
+            }
+
+            yield return text.Substring(start, length).Trim();
+            start += length;
+        }
+    }
+
+    private static bool IsCaption(string text)    {
         var lower = TurkishText.Lower(text);
         if (lower.Length <= 3) return true;
         return lower.StartsWith("fotoğraf:")

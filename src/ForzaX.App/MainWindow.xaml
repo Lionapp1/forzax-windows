@@ -30,6 +30,7 @@
             x:Name="NavView"
             Grid.Row="1"
             Background="Transparent"
+            FontFamily="{StaticResource TextFont}"
             CompactPaneLength="52"
             OpenPaneLength="236"
             IsBackButtonVisible="Collapsed"

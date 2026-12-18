@@ -53,12 +53,6 @@ public sealed partial class NewsPage : Page
             Frame.Navigate(typeof(NewsDetailPage), item);
     }
 
-    private void Hero_Tapped(object sender, TappedRoutedEventArgs e)
-    {
-        if (ViewModel.Hero is NewsItem item)
-            Frame.Navigate(typeof(NewsDetailPage), item);
-    }
-
     private void Digest_Tapped(object sender, TappedRoutedEventArgs e)
     {
         if (ViewModel.LatestDigest is Core.Models.EditorialDigest digest)

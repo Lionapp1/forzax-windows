@@ -11,13 +11,15 @@
             x:Name="NewsList"
             Background="Transparent"
             Padding="0"
+            MaxWidth="880"
+            HorizontalAlignment="Center"
             SelectionMode="None"
             IsItemClickEnabled="True"
             ItemClick="NewsList_ItemClick"
             ItemsSource="{x:Bind ViewModel.VisibleItems, Mode=OneWay}">
 
             <ListView.Header>
-                <StackPanel Padding="32,26,32,8" Spacing="18">
+                <StackPanel Padding="32,24,32,8" Spacing="16">
 
                     <!-- Başlık -->
                     <Grid ColumnSpacing="12">
@@ -25,89 +27,25 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Haberler" Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock Text="Galatasaray dünyasından en son gelişmeler."
+                        <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="Haberler" Style="{StaticResource PageTitleStyle}" />
+                                <Border Background="#1A1B7A43" CornerRadius="999" Padding="9,3" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Ellipse Width="6" Height="6" Fill="#1B7A43" VerticalAlignment="Center" />
+                                        <TextBlock Text="canlı" FontSize="10" FontWeight="SemiBold" Foreground="#1B7A43" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Galatasaray gündemi, tek akışta."
                                        Style="{StaticResource PageSubtitleStyle}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind ViewModel.LastUpdatedText, Mode=OneWay}"
-                                       Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
-                            <ProgressRing Width="20" Height="20"
-                                          IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                          Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                            <Button Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Yenile">
-                                <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                            </Button>
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.LastUpdatedText, Mode=OneWay}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Style="{StaticResource MutedStyle}" />
                     </Grid>
 
-                    <!-- Filtre + arama -->
-                    <Grid ColumnSpacing="14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="260" />
-                        </Grid.ColumnDefinitions>
-                        <SelectorBar x:Name="FilterBar" SelectionChanged="FilterBar_SelectionChanged">
-                            <SelectorBarItem Text="Tümü" IsSelected="True" />
-                            <SelectorBarItem Text="Kulüp" />
-                            <SelectorBarItem Text="Basın" />
-                        </SelectorBar>
-                        <AutoSuggestBox Grid.Column="1"
-                                        PlaceholderText="Haber ara…"
-                                        QueryIcon="Find"
-                                        VerticalAlignment="Center"
-                                        TextChanged="SearchBox_TextChanged" />
-                    </Grid>
-
-                    <InfoBar IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                             Severity="Warning"
-                             Title="Haberler yüklenemedi"
-                             Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                             IsClosable="False">
-                        <InfoBar.ActionButton>
-                            <Button Content="Tekrar dene" Command="{x:Bind ViewModel.RefreshCommand}" />
-                        </InfoBar.ActionButton>
-                    </InfoBar>
-
-                    <!-- Öne çıkan haber -->
-                    <Border Height="320" CornerRadius="20" Tapped="Hero_Tapped"
-                            Background="{StaticResource BrandGradientBrush}"
-                            Visibility="{x:Bind ViewModel.HasHero, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                        <Grid>
-                            <Border CornerRadius="20">
-                                <Border.Background>
-                                    <ImageBrush Stretch="UniformToFill"
-                                                ImageSource="{x:Bind ViewModel.Hero.ImageUrl, Mode=OneWay, Converter={StaticResource ImageUrl}}" />
-                                </Border.Background>
-                            </Border>
-                            <Border CornerRadius="20" Background="{StaticResource HeroOverlayBrush}" />
-                            <TextBlock Text="X" FontFamily="{StaticResource DisplayFont}" FontSize="150"
-                                       FontWeight="Bold" Foreground="#12FFFFFF"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center"
-                                       Margin="0,0,30,0" IsHitTestVisible="False" />
-                            <StackPanel VerticalAlignment="Bottom" Padding="24" Spacing="10">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border Style="{StaticResource DarkPillStyle}">
-                                        <TextBlock Text="ÖNE ÇIKAN" FontSize="10" FontWeight="Bold"
-                                                   Foreground="White" CharacterSpacing="90" />
-                                    </Border>
-                                    <Border Style="{StaticResource DarkPillStyle}">
-                                        <TextBlock Text="{x:Bind ViewModel.Hero.Source, Mode=OneWay}"
-                                                   FontSize="11" FontWeight="SemiBold" Foreground="White" />
-                                    </Border>
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.Hero.Title, Mode=OneWay}"
-                                           FontFamily="{StaticResource DisplayFont}"
-                                           FontSize="30" FontWeight="Bold" Foreground="White"
-                                           TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{x:Bind ViewModel.Hero.PublishedAt, Mode=OneWay, Converter={StaticResource TimeAgo}}"
-                                           FontSize="12" Foreground="#CCFFFFFF" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <!-- forzaX Özel: iki saatte bir yenilenen editoryal özet -->
+                    <!-- forzaX Özel -->
                     <Border CornerRadius="18" Padding="22" Tapped="Digest_Tapped"
                             Background="{StaticResource BrandGradientBrush}"
                             Visibility="{x:Bind ViewModel.HasDigest, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -127,7 +65,7 @@
                                 </StackPanel>
                                 <TextBlock Text="{x:Bind ViewModel.DigestTitle, Mode=OneWay}"
                                            FontFamily="{StaticResource DisplayFont}"
-                                           FontSize="24" FontWeight="Bold" Foreground="White"
+                                           FontSize="23" FontWeight="Bold" Foreground="White"
                                            TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{x:Bind ViewModel.DigestIntro, Mode=OneWay}"
                                            FontSize="12" Foreground="#CCFFFFFF"
@@ -152,75 +90,121 @@
                         </Grid>
                     </Border>
 
-                    <!-- Bölüm başlığı -->
-                    <Grid Margin="0,6,0,0">
-                        <TextBlock Text="Son Haberler" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Text="{x:Bind ViewModel.CountText, Mode=OneWay}"
-                                   HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                   Style="{StaticResource MutedStyle}" />
+                    <!-- Filtre + arama -->
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="250" />
+                        </Grid.ColumnDefinitions>
+                        <SelectorBar x:Name="FilterBar" SelectionChanged="FilterBar_SelectionChanged">
+                            <SelectorBarItem Text="Tümü" IsSelected="True" />
+                            <SelectorBarItem Text="Kulüp" />
+                            <SelectorBarItem Text="Basın" />
+                        </SelectorBar>
+                        <AutoSuggestBox Grid.Column="1"
+                                        PlaceholderText="Haber ara…"
+                                        QueryIcon="Find"
+                                        VerticalAlignment="Center"
+                                        TextChanged="SearchBox_TextChanged" />
                     </Grid>
+
+                    <InfoBar IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                             Severity="Warning"
+                             Title="Haberler yüklenemedi"
+                             Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                             IsClosable="False">
+                        <InfoBar.ActionButton>
+                            <Button Content="Tekrar dene" Command="{x:Bind ViewModel.RefreshCommand}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
                 </StackPanel>
             </ListView.Header>
 
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:NewsItem">
-                    <Grid ColumnSpacing="18">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="240" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CardStyle}" Padding="16">
+                        <StackPanel Spacing="10">
 
-                        <Border Height="142" CornerRadius="14" Background="{StaticResource CardFallbackBrush}">
-                            <Grid>
-                                <Border Width="64" Height="64" CornerRadius="32" Background="#B3FFFFFF"
-                                        BorderBrush="#26A31E39" BorderThickness="1"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock Text="X" FontFamily="{StaticResource DisplayFont}" FontSize="28"
-                                               FontWeight="Bold" Foreground="#59A31E39"
+                            <!-- Gönderi başlığı -->
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="38" Height="38" CornerRadius="19"
+                                        Background="{StaticResource SoftRedBrush}">
+                                    <TextBlock Text="{x:Bind SourceInitial}"
+                                               FontFamily="{StaticResource DisplayFont}"
+                                               FontSize="14" Foreground="{StaticResource GsRedBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <Border CornerRadius="14">
-                                    <Border.Background>
-                                        <ImageBrush Stretch="UniformToFill"
-                                                    ImageSource="{x:Bind ImageUrl, Converter={StaticResource ImageUrl}}" />
-                                    </Border.Background>
+                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Source}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource InkBrush}" />
+                                    <TextBlock Text="{x:Bind PublishedAt, Converter={StaticResource TimeAgo}}"
+                                               Style="{StaticResource MutedStyle}" />
+                                </StackPanel>
+                                <Border Grid.Column="2" Style="{StaticResource CategoryPillStyle}"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind CategoryLabel}" FontSize="10"
+                                               FontWeight="SemiBold" Foreground="#8A6400" />
                                 </Border>
                             </Grid>
-                        </Border>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Style="{StaticResource SourcePillStyle}">
-                                    <TextBlock Text="{x:Bind Source}" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{StaticResource GsRedBrush}" />
-                                </Border>
-                                <Border Style="{StaticResource CategoryPillStyle}">
-                                    <TextBlock Text="{x:Bind CategoryLabel}" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="#8A6400" />
-                                </Border>
-                                <TextBlock Text="{x:Bind PublishedAt, Converter={StaticResource TimeAgo}}"
-                                           Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
-                            </StackPanel>
+                            <!-- Metin -->
                             <TextBlock Text="{x:Bind Title}"
-                                       FontFamily="{StaticResource DisplayFont}"
-                                       FontSize="19" FontWeight="SemiBold"
+                                       FontFamily="{StaticResource TextSemiBoldFont}"
+                                       FontSize="18" LineHeight="25"
                                        Foreground="{StaticResource InkBrush}"
-                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                       TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
+
                             <TextBlock Text="{x:Bind Summary}"
-                                       FontSize="13" LineHeight="20"
+                                       FontSize="13.5" LineHeight="21"
                                        Foreground="{StaticResource MutedTextBrush}"
-                                       TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                       TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"
+                                       Visibility="{x:Bind HasSummary, Converter={StaticResource BoolToVisibility}}" />
+
+                            <!-- Kapak -->
+                            <Border Height="210" CornerRadius="14" Background="{StaticResource CardFallbackBrush}"
+                                    Visibility="{x:Bind HasImage, Converter={StaticResource BoolToVisibility}}">
+                                <Grid>
+                                    <Border Width="58" Height="58" CornerRadius="29" Background="#B3FFFFFF"
+                                            BorderBrush="#26A31E39" BorderThickness="1"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="X" FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="26" FontWeight="Bold" Foreground="#59A31E39"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border CornerRadius="14">
+                                        <Border.Background>
+                                            <ImageBrush Stretch="UniformToFill"
+                                                        ImageSource="{x:Bind ImageUrl, Converter={StaticResource ImageUrl}}" />
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Alt satır -->
+                            <Grid>
+                                <TextBlock Text="{x:Bind KindLabel}" FontSize="10"
+                                           Foreground="{StaticResource SubtleTextBrush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="Oku  →" HorizontalAlignment="Right" FontSize="12"
+                                           FontWeight="SemiBold" Foreground="{StaticResource GsRedBrush}" />
+                            </Grid>
                         </StackPanel>
-                    </Grid>
+                    </Border>
                 </DataTemplate>
             </ListView.ItemTemplate>
 
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="Padding" Value="32,10" />
+                    <Setter Property="Padding" Value="32,6" />
                     <Setter Property="Margin" Value="0" />
                     <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="CornerRadius" Value="16" />
                 </Style>
             </ListView.ItemContainerStyle>
         </ListView>
@@ -230,10 +214,8 @@
                     Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
             <FontIcon Glyph="&#xE721;" FontSize="34" Foreground="{StaticResource SubtleTextBrush}" />
             <TextBlock Text="Haber bulunamadı" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
-            <TextBlock Text="Filtreyi değiştir ya da yenile." Style="{StaticResource MutedStyle}"
-                       HorizontalAlignment="Center" />
-            <Button Content="Yenile" Command="{x:Bind ViewModel.RefreshCommand}"
-                    HorizontalAlignment="Center" Margin="0,6,0,0" />
+            <TextBlock Text="Filtreyi değiştir; akış arka planda kendini yenileyecek."
+                       Style="{StaticResource MutedStyle}" HorizontalAlignment="Center" />
         </StackPanel>
     </Grid>
 </Page>

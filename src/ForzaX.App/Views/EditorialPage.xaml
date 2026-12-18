@@ -17,10 +17,6 @@
                             <TextBlock Text="Geri" FontSize="13" />
                         </StackPanel>
                     </Button>
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                        <Button x:Name="RefreshButton" Content="Yenile" Click="Refresh_Click" />
-                        <Button x:Name="CopyButton" Content="Kopyala" Click="Copy_Click" />
-                    </StackPanel>
                 </Grid>
 
                 <StackPanel Orientation="Horizontal" Spacing="8">

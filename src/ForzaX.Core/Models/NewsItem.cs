@@ -31,5 +31,9 @@ public sealed record NewsItem
     public string KindLabel => Kind == NewsKind.Club ? "Kulüp" : "Basın";
 
     [JsonIgnore]
+    public string SourceInitial =>
+        string.IsNullOrWhiteSpace(Source) ? "?" : Source.Trim()[..1].ToUpperInvariant();
+
+    [JsonIgnore]
     public string CategoryLabel => Category ?? KindLabel;
 }

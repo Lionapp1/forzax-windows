@@ -26,9 +26,6 @@
                     <ProgressRing Width="20" Height="20"
                                   IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                   Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                    <Button Command="{x:Bind ViewModel.RefreshCommand}" ToolTipService.ToolTip="Yenile">
-                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                    </Button>
                 </StackPanel>
             </Grid>
 
