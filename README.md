@@ -23,6 +23,9 @@ Resmî bir uygulama değildir; taraftar için geliştirilmiştir.
   kaynaklarından birleştirilir; Galatasaray dışı içerik süzülür, tekrarlar temizlenir.
 - **Okuma odaklı arayüz:** öne çıkan haber kartı, kaynak etiketi, kısa özet, göreli zaman,
   arama ve "Tümü / Kulüp / Basın" filtresi.
+- **Uygulama içi tam okuma:** haber sayfası indirilir, menü/reklam gürültüsü temizlenir ve
+  yazı boyutu, satır aralığı ve başlık hiyerarşisiyle okunabilir bir metin olarak gösterilir;
+  içerik alınamazsa özet + tarayıcı seçeneği sunulur.
 - **Fikstür:** sıradaki maç kartı (takım armaları, stat, lig), canlı geri sayım ve sezon
   sonuçları; son 5 maçın form özeti.
 - **Puan Durumu:** ESPN'den Süper Lig puan durumu; Galatasaray satırı vurgulanır.

@@ -5,7 +5,8 @@
     NavigationCacheMode="Required"
     Background="Transparent">
 
-    <ScrollViewer>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <Grid MaxWidth="1040" HorizontalAlignment="Center">
         <StackPanel Padding="32,26,32,44" Spacing="18" MaxWidth="1040" HorizontalAlignment="Stretch">
 
             <StackPanel Spacing="4">
@@ -109,5 +110,6 @@
             <TextBlock Style="{StaticResource MutedStyle}" TextWrapping="Wrap"
                        Text="forzaX bir taraftar uygulamasıdır; Galatasaray Spor Kulübü'nün resmî uygulaması değildir." />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

@@ -6,7 +6,8 @@
     NavigationCacheMode="Required"
     Background="Transparent">
 
-    <ScrollViewer>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <Grid MaxWidth="1040" HorizontalAlignment="Center">
         <StackPanel Padding="32,26,32,44" Spacing="16" MaxWidth="1040" HorizontalAlignment="Stretch">
 
             <Grid ColumnSpacing="12">
@@ -44,17 +45,17 @@
             <Border Style="{StaticResource CardStyle}" Padding="0" CornerRadius="18">
                 <StackPanel>
                     <!-- Tablo başlığı -->
-                    <Border Background="{StaticResource SoftRedBrush}" Padding="18,12" CornerRadius="18,18,0,0">
+                    <Border Background="{StaticResource SoftRedBrush}" Padding="16,12" CornerRadius="18,18,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="36" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="36" />
                                 <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="44" />
-                                <ColumnDefinition Width="56" />
-                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="40" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="#" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GsRedBrush}" />
                             <TextBlock Grid.Column="1" Text="TAKIM" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource GsRedBrush}" />
@@ -70,19 +71,19 @@
                     <ItemsControl ItemsSource="{x:Bind ViewModel.Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:StandingRow">
-                                <Border Padding="18,10" BorderThickness="0,0,0,1"
+                                <Border Padding="16,10" BorderThickness="0,0,0,1"
                                         BorderBrush="{StaticResource DividerBrush}"
                                         Background="{x:Bind IsGalatasaray, Converter={StaticResource GsRowBrush}}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="36" />
                                             <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="36" />
                                             <ColumnDefinition Width="44" />
-                                            <ColumnDefinition Width="44" />
-                                            <ColumnDefinition Width="44" />
-                                            <ColumnDefinition Width="44" />
-                                            <ColumnDefinition Width="56" />
-                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="40" />
                                         </Grid.ColumnDefinitions>
 
                                         <TextBlock Text="{x:Bind Rank, Converter={StaticResource IntText}}"
@@ -123,5 +124,6 @@
             <TextBlock Text="Veri: ESPN · O: oynanan, G: galibiyet, B: beraberlik, M: mağlubiyet, AV: averaj, P: puan"
                        Style="{StaticResource MutedStyle}" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

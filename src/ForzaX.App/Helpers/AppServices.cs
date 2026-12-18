@@ -9,6 +9,7 @@ public sealed class AppServices
     public NewsService News { get; }
     public FixtureService Fixtures { get; }
     public StandingsService Standings { get; }
+    public ArticleReaderService Reader { get; }
     public SettingsService Settings { get; }
     public UpdateService Updates { get; }
     public string DataDir { get; }
@@ -19,6 +20,7 @@ public sealed class AppServices
         NewsService news,
         FixtureService fixtures,
         StandingsService standings,
+        ArticleReaderService reader,
         SettingsService settings,
         UpdateService updates,
         string dataDir,
@@ -28,6 +30,7 @@ public sealed class AppServices
         News = news;
         Fixtures = fixtures;
         Standings = standings;
+        Reader = reader;
         Settings = settings;
         Updates = updates;
         DataDir = dataDir;
@@ -50,6 +53,7 @@ public sealed class AppServices
             new NewsService(http, dataDir),
             new FixtureService(http, dataDir),
             new StandingsService(http, dataDir),
+            new ArticleReaderService(http, dataDir),
             settings,
             new UpdateService(http, AppInfo.GitHubOwner, AppInfo.GitHubRepo, AppInfo.Version),
             dataDir,

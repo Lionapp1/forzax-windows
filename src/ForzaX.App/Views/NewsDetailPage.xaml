@@ -4,59 +4,85 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="Transparent">
 
-    <ScrollViewer>
-        <StackPanel MaxWidth="860" HorizontalAlignment="Center" Padding="32,20,32,48" Spacing="18">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <Grid MaxWidth="880" HorizontalAlignment="Center">
+            <StackPanel Padding="32,20,32,48" Spacing="18">
 
-            <Button Click="Back_Click" Background="Transparent" BorderThickness="0" Padding="8,4"
-                    HorizontalAlignment="Left">
+                <Button Click="Back_Click" Background="Transparent" BorderThickness="0" Padding="8,4"
+                        HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE72B;" FontSize="12" />
+                        <TextBlock Text="Geri" FontSize="13" />
+                    </StackPanel>
+                </Button>
+
+                <Border Height="340" CornerRadius="20" Background="{StaticResource BrandGradientBrush}">
+                    <Grid>
+                        <Border CornerRadius="20">
+                            <Border.Background>
+                                <ImageBrush x:Name="HeroBrush" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                        <Border CornerRadius="20" Background="{StaticResource HeroOverlayBrush}" />
+                    </Grid>
+                </Border>
+
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE72B;" FontSize="12" />
-                    <TextBlock Text="Geri" FontSize="13" />
-                </StackPanel>
-            </Button>
-
-            <Border Height="360" CornerRadius="20" Background="{StaticResource BrandGradientBrush}">
-                <Grid>
-                    <Border CornerRadius="20">
-                        <Border.Background>
-                            <ImageBrush x:Name="HeroBrush" Stretch="UniformToFill" />
-                        </Border.Background>
+                    <Border Style="{StaticResource SourcePillStyle}">
+                        <TextBlock x:Name="SourceText" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource GsRedBrush}" />
                     </Border>
-                    <Border CornerRadius="20" Background="{StaticResource HeroOverlayBrush}" />
-                </Grid>
-            </Border>
-
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Border Style="{StaticResource SourcePillStyle}">
-                    <TextBlock x:Name="SourceText" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{StaticResource GsRedBrush}" />
-                </Border>
-                <Border Style="{StaticResource CategoryPillStyle}">
-                    <TextBlock x:Name="CategoryText" FontSize="11" FontWeight="SemiBold" Foreground="#8A6400" />
-                </Border>
-                <TextBlock x:Name="TimeText" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
-            </StackPanel>
-
-            <TextBlock x:Name="TitleText"
-                       FontFamily="{StaticResource DisplayFont}"
-                       FontSize="36" FontWeight="Bold" LineHeight="44"
-                       Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" />
-
-            <TextBlock x:Name="SummaryText"
-                       FontSize="17" LineHeight="30"
-                       Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
-
-            <Border Style="{StaticResource CardStyle}" Margin="0,4,0,0">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="Tam haber" Style="{StaticResource SectionTitleStyle}" FontSize="16" />
-                    <TextBlock Text="Haberin tamamı kaynak sitede yayınlanıyor. forzaX özeti gösterir, okumaya tarayıcıda devam edebilirsin."
-                               Style="{StaticResource MutedStyle}" TextWrapping="Wrap" />
-                    <Button Content="Haberi tarayıcıda aç" Click="OpenArticle_Click"
-                            Style="{StaticResource AccentButtonStyle}" />
+                    <Border Style="{StaticResource CategoryPillStyle}">
+                        <TextBlock x:Name="CategoryText" FontSize="11" FontWeight="SemiBold" Foreground="#8A6400" />
+                    </Border>
+                    <TextBlock x:Name="TimeText" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
                 </StackPanel>
-            </Border>
 
-            <TextBlock x:Name="LinkText" Style="{StaticResource MutedStyle}" TextWrapping="Wrap" />
-        </StackPanel>
+                <TextBlock x:Name="TitleText"
+                           FontFamily="{StaticResource DisplayFont}"
+                           FontSize="36" FontWeight="Bold" LineHeight="44"
+                           Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" />
+
+                <TextBlock x:Name="SummaryText"
+                           FontSize="16" LineHeight="26"
+                           Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+
+                <ProgressRing x:Name="ReadingRing" Width="22" Height="22" IsActive="False"
+                              HorizontalAlignment="Left" />
+
+                <RichTextBlock x:Name="ArticleText"
+                               FontFamily="{StaticResource TextFont}"
+                               FontSize="16" LineHeight="30"
+                               Foreground="{StaticResource InkBrush}"
+                               TextWrapping="Wrap"
+                               IsTextSelectionEnabled="True" />
+
+                <InfoBar x:Name="ReadErrorBar" IsOpen="False" Severity="Warning"
+                         Title="Tam içerik okunamadı"
+                         Message="Sayfanın tamamı alınamadı. Özeti aşağıda; haberi tarayıcıda açabilirsin.">
+                    <InfoBar.ActionButton>
+                        <Button Content="Tarayıcıda aç" Click="OpenArticle_Click" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,6,0,0">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Text="KAYNAK" Style="{StaticResource MutedStyle}" CharacterSpacing="80" />
+                            <TextBlock x:Name="LinkText" FontSize="12"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Haberi tarayıcıda aç" Click="OpenArticle_Click"
+                                Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

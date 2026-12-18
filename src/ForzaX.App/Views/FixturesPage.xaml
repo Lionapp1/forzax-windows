@@ -6,7 +6,8 @@
     NavigationCacheMode="Required"
     Background="Transparent">
 
-    <ScrollViewer>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <Grid MaxWidth="1040" HorizontalAlignment="Center">
         <StackPanel Padding="32,26,32,44" Spacing="20" MaxWidth="1040" HorizontalAlignment="Stretch">
 
             <!-- Başlık -->
@@ -177,5 +178,6 @@
                        Style="{StaticResource MutedStyle}" HorizontalAlignment="Center" Margin="0,12"
                        Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

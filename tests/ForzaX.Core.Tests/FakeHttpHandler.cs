@@ -8,6 +8,8 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
 {
     private readonly Dictionary<string, Func<HttpResponseMessage>> _routes = new(StringComparer.OrdinalIgnoreCase);
 
+    public int RequestCount { get; private set; }
+
     public FakeHttpHandler Map(string url, string body, HttpStatusCode status = HttpStatusCode.OK,
         string mediaType = "application/xml")
         => Map(url, Encoding.UTF8.GetBytes(body), status, mediaType);
@@ -32,6 +34,7 @@ internal sealed class FakeHttpHandler : HttpMessageHandler
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        RequestCount++;
         var url = request.RequestUri?.ToString() ?? "";
         if (_routes.TryGetValue(url, out var factory))
             return Task.FromResult(factory());
