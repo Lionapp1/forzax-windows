@@ -18,8 +18,11 @@ public sealed partial class MainWindow : Window
         Title = "forzaX";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        ConfigureTitleBar();
-        ResizeAndCenter();
+
+        // Başlık çubuğu ve boyutlandırma bazı Windows sürümlerinde desteklenmeyebilir;
+        // uygulamanın açılmasını engellememeli.
+        try { ConfigureTitleBar(); } catch (Exception) { }
+        try { ResizeAndCenter(); } catch (Exception) { }
 
         try
         {
