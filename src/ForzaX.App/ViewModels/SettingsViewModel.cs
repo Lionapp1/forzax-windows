@@ -140,6 +140,12 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenReleasesAsync() => await Launcher.LaunchUriAsync(new Uri(AppInfo.ReleasesUrl));
 
+    public void SetRefreshIndex(int index)
+    {
+        if (index < 0 || index == RefreshIndex) return;
+        RefreshIndex = index;
+    }
+
     partial void OnRefreshIndexChanged(int value)
     {
         var minutes = value switch { 1 => 2, 2 => 5, 3 => 10, _ => 0 };

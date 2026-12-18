@@ -27,7 +27,8 @@
                     </StackPanel>
                     <ComboBox Grid.Column="1" Width="150" VerticalAlignment="Center"
                               ItemsSource="{x:Bind ViewModel.RefreshOptions}"
-                              SelectedIndex="{x:Bind ViewModel.RefreshIndex, Mode=TwoWay}" />
+                              SelectedIndex="{x:Bind ViewModel.RefreshIndex, Mode=OneWay}"
+                              SelectionChanged="RefreshBox_SelectionChanged" />
                 </Grid>
             </Border>
 

@@ -12,4 +12,10 @@ public sealed partial class SettingsPage : Page
         ViewModel = new SettingsViewModel(App.Services);
         InitializeComponent();
     }
+
+    private void RefreshBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox { SelectedIndex: >= 0 } box)
+            ViewModel.SetRefreshIndex(box.SelectedIndex);
+    }
 }

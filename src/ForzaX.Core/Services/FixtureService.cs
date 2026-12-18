@@ -174,8 +174,10 @@ public sealed class FixtureService
                     ? s.GetString()
                     : null;
 
-                var finished = string.Equals(state, "post", StringComparison.OrdinalIgnoreCase)
-                               || (homeScore.HasValue && awayScore.HasValue);
+                // Yalnızca bitmiş maçlar sonuç sayılır; ESPN gelecek maçlara da "0" yazabiliyor.
+                var finished = state is null
+                    ? homeScore.HasValue && awayScore.HasValue
+                    : string.Equals(state, "post", StringComparison.OrdinalIgnoreCase);
 
                 string? venue = null;
                 if (competition.TryGetProperty("venue", out var venueElement)

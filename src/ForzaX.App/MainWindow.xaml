@@ -34,7 +34,7 @@
             IsSettingsVisible="False"
             IsTitleBarAutoPaddingEnabled="False"
             PaneDisplayMode="Auto"
-            SelectionChanged="NavView_SelectionChanged"
+            ItemInvoked="NavView_ItemInvoked"
             Loaded="NavView_Loaded">
 
             <NavigationView.MenuItems>

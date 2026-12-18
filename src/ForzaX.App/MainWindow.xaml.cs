@@ -59,15 +59,22 @@ public sealed partial class MainWindow : Window
     private void NavView_Loaded(object sender, RoutedEventArgs e)
     {
         if (ContentFrame.Content is null && NavView.MenuItems.Count > 0)
+        {
             NavView.SelectedItem = NavView.MenuItems[0];
+            NavigateTo("news");
+        }
 
         _ = CheckUpdatesOnStartupAsync();
     }
 
-    private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private void NavView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
-        if (args.SelectedItem is not NavigationViewItem { Tag: string tag }) return;
+        if (args.InvokedItemContainer is NavigationViewItem { Tag: string tag })
+            NavigateTo(tag);
+    }
 
+    private void NavigateTo(string tag)
+    {
         var pageType = tag switch
         {
             "fixtures" => typeof(FixturesPage),
@@ -81,6 +88,17 @@ public sealed partial class MainWindow : Window
 
         ContentFrame.Navigate(pageType, null, new EntranceNavigationTransitionInfo());
         ContentFrame.BackStack.Clear();
+    }
+
+    private void SelectItem(string tag)
+    {
+        var item = NavView.MenuItems
+            .Concat(NavView.FooterMenuItems)
+            .OfType<NavigationViewItem>()
+            .FirstOrDefault(i => (i.Tag as string) == tag);
+
+        if (item is not null) NavView.SelectedItem = item;
+        NavigateTo(tag);
     }
 
     private async Task CheckUpdatesOnStartupAsync()
@@ -103,9 +121,6 @@ public sealed partial class MainWindow : Window
 
     private void UpdateBarAction_Click(object sender, RoutedEventArgs e)
     {
-        var settingsItem = NavView.FooterMenuItems
-            .OfType<NavigationViewItem>()
-            .FirstOrDefault(i => (i.Tag as string) == "settings");
-        if (settingsItem is not null) NavView.SelectedItem = settingsItem;
+        SelectItem("settings");
     }
 }
