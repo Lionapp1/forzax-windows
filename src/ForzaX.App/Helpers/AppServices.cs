@@ -11,6 +11,7 @@ public sealed class AppServices
     public StandingsService Standings { get; }
     public ArticleReaderService Reader { get; }
     public SquadService Squad { get; }
+    public PlayerSearchService PlayerSearch { get; }
     public EditorialService Editorial { get; }
     public SettingsService Settings { get; }
     public UpdateService Updates { get; }
@@ -24,6 +25,7 @@ public sealed class AppServices
         StandingsService standings,
         ArticleReaderService reader,
         SquadService squad,
+        PlayerSearchService playerSearch,
         EditorialService editorial,
         SettingsService settings,
         UpdateService updates,
@@ -36,6 +38,7 @@ public sealed class AppServices
         Standings = standings;
         Reader = reader;
         Squad = squad;
+        PlayerSearch = playerSearch;
         Editorial = editorial;
         Settings = settings;
         Updates = updates;
@@ -61,6 +64,7 @@ public sealed class AppServices
             new StandingsService(http, dataDir),
             new ArticleReaderService(http, dataDir),
             new SquadService(http, dataDir),
+            new PlayerSearchService(http),
             new EditorialService(dataDir),
             settings,
             new UpdateService(http, AppInfo.GitHubOwner, AppInfo.GitHubRepo, AppInfo.Version),

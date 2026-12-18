@@ -51,6 +51,17 @@ public sealed class EditorialService
         return _current;
     }
 
+    /// <summary>Diske yazılmış son özeti döndürür (haber verisi gerektirmez).</summary>
+    public EditorialDigest? GetCachedDigest()
+    {
+        if (!_loaded)
+        {
+            _current = ReadCache();
+            _loaded = true;
+        }
+        return _current;
+    }
+
     public static EditorialDigest? Build(IReadOnlyList<NewsItem> news, DateTimeOffset now)
     {
         if (news.Count == 0) return null;
@@ -95,7 +106,7 @@ public sealed class EditorialService
         {
             Id = $"ozel-{now:yyyyMMdd-HH}",
             Title = title,
-            Intro = $"{entries.Count} gelişme, {sources.Count} kaynak. Son saatlerde Galatasaray gündeminde öne çıkanlar forzaX için derlendi.",
+            Intro = $"{entries.Count} gelişme, {sources.Count} kaynak. Son saatlerin öne çıkanları, kaynaklardaki bilgiler ışığında forzaX editör masasında derlendi.",
             Entries = entries,
             Sources = sources,
             GeneratedAt = now

@@ -79,7 +79,7 @@ public sealed class SquadService
                 var rawPosition = athlete.TryGetProperty("position", out var position)
                     ? GetString(position, "displayName")
                     : null;
-                var (group, label) = MapPosition(rawPosition);
+                var (group, label) = Positions.Map(rawPosition);
 
                 var age = athlete.TryGetProperty("age", out var ageElement) && ageElement.TryGetInt32(out var value)
                     ? value
@@ -115,19 +115,6 @@ public sealed class SquadService
             .ThenBy(p => int.TryParse(p.Jersey, out var number) ? number : 999)
             .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
-    }
-
-    private static (string Group, string Label) MapPosition(string? position)
-    {
-        var value = (position ?? "").ToLowerInvariant();
-
-        if (value.Contains("keeper")) return ("Kaleci", "Kaleci");
-        if (value.Contains("defend") || value.Contains("back")) return ("Defans", "Defans");
-        if (value.Contains("midfield")) return ("Orta Saha", "Orta Saha");
-        if (value.Contains("forward") || value.Contains("attack") || value.Contains("striker") || value.Contains("wing"))
-            return ("Forvet", "Forvet");
-
-        return ("Diğer", string.IsNullOrWhiteSpace(position) ? "Oyuncu" : position!);
     }
 
     private static string? GetString(JsonElement element, string name) =>

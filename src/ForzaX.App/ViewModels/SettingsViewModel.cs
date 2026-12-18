@@ -136,6 +136,14 @@ public partial class SettingsViewModel : ObservableObject
                 File.Delete(file);
                 count++;
             }
+
+            var articles = Path.Combine(_services.DataDir, "articles");
+            if (Directory.Exists(articles))
+            {
+                count += Directory.EnumerateFiles(articles).Count();
+                Directory.Delete(articles, recursive: true);
+            }
+
             CacheStatus = count == 0 ? "Temizlenecek önbellek yok." : "Önbellek temizlendi.";
         }
         catch (Exception)

@@ -116,6 +116,17 @@
                 <Setter Property="Padding" Value="20" />
             </Style>
 
+            <Style x:Key="CardButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+
             <Style x:Key="SourcePillStyle" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource SoftRedBrush}" />
                 <Setter Property="CornerRadius" Value="999" />

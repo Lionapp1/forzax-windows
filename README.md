@@ -29,7 +29,10 @@ Resmî bir uygulama değildir; taraftar için geliştirilmiştir.
 - **Fikstür:** sıradaki maç kartı (takım armaları, stat, lig), canlı geri sayım ve sezon
   sonuçları; son 5 maçın form özeti.
 - **Puan Durumu:** ESPN'den Süper Lig puan durumu; Galatasaray satırı vurgulanır.
-- **Kulüp:** Galatasaray hakkında kısa bilgiler ve öne çıkan başarılar.
+- **Futbolcu Keşfet:** Galatasaray kadrosu, isimle arama ve pozisyon filtresi; TheSportsDB
+  ve ESPN'den fotoğraf, takım, milliyet, doğum tarihi, boy-kilo ve biyografi detayları.
+- **forzaX Özel:** Kaynaklardan iki saatte bir otomatik derlenen editoryal özet; kendi
+  okuma sayfası ve panoya kopyalama.
 - **Otomatik yenileme:** haberler varsayılan olarak 2 dakikada bir, fikstür 5 dakikada bir
   kendini günceller (ayarlardan değiştirilebilir).
 - **Çevrimdışı önbellek:** internet yokken son haber, fikstür ve puan durumu açılır.

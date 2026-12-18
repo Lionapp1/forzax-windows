@@ -26,7 +26,7 @@ public sealed record NewsResult(
 /// </summary>
 public sealed class NewsService
 {
-    public const int MaxItems = 150;
+    public const int MaxItems = 200;
 
     public static IReadOnlyList<NewsSource> DefaultSources { get; } = new NewsSource[]
     {
@@ -39,7 +39,7 @@ public sealed class NewsService
     };
 
     /// <summary>Tek bir kaynağın akışı ele geçirmemesi için kaynak başına üst sınır.</summary>
-    public const int MaxItemsPerSource = 30;
+    public const int MaxItemsPerSource = 40;
 
     private static readonly string[] GalatasarayKeywords =
     {

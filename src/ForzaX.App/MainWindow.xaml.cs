@@ -90,7 +90,8 @@ public sealed partial class MainWindow : Window
         {
             "fixtures" => typeof(FixturesPage),
             "standings" => typeof(StandingsPage),
-            "club" => typeof(ClubPage),
+            "players" => typeof(PlayersPage),
+            "editorial" => typeof(EditorialPage),
             "settings" => typeof(SettingsPage),
             _ => typeof(NewsPage)
         };

@@ -56,9 +56,14 @@
                         <FontIcon Glyph="&#xE8A9;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Kulüp" Tag="club">
+                <NavigationViewItem Content="Futbolcu Keşfet" Tag="players">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE716;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Özel" Tag="editorial">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE734;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
