@@ -13,7 +13,7 @@ public sealed partial class NewsPage : Page
 
     public NewsPage()
     {
-        ViewModel = new NewsViewModel(App.Services.News, DispatcherQueue);
+        ViewModel = new NewsViewModel(App.Services.News, App.Services.Editorial, DispatcherQueue);
         InitializeComponent();
     }
 
@@ -57,5 +57,11 @@ public sealed partial class NewsPage : Page
     {
         if (ViewModel.Hero is NewsItem item)
             Frame.Navigate(typeof(NewsDetailPage), item);
+    }
+
+    private void Digest_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (ViewModel.LatestDigest is Core.Models.EditorialDigest digest)
+            Frame.Navigate(typeof(EditorialPage), digest);
     }
 }

@@ -70,7 +70,11 @@ public sealed class ArticleReaderService
 
             var html = await response.Content.ReadAsStringAsync(ct);
             var finalUrl = response.RequestMessage?.RequestUri?.ToString() ?? url;
-            var article = Extract(finalUrl, html, fallbackTitle);
+
+            // Çok büyük sayfalarda bellek/UI takılmasını önle.
+            if (html.Length > 4_000_000) html = html[..4_000_000];
+
+            var article = await Task.Run(() => Extract(finalUrl, html, fallbackTitle), ct);
 
             if (article.HasContent)
                 await JsonFile.WriteAsync(cachePath, article, ct);

@@ -15,3 +15,5 @@ public sealed record StandingsCache(
     DateTimeOffset UpdatedAt,
     string SeasonLabel,
     IReadOnlyList<StandingRow> Rows);
+
+public sealed record SquadCache(DateTimeOffset UpdatedAt, IReadOnlyList<Player> Players);

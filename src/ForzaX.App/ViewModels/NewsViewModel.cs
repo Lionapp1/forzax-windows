@@ -8,15 +8,17 @@ using Microsoft.UI.Dispatching;
 
 namespace ForzaX.ViewModels;
 
-/// <summary>Haber akışı: kaynak birleştirme, filtre, arama ve otomatik yenileme.</summary>
+/// <summary>Haber akışı: kaynak birleştirme, filtre, arama, otomatik yenileme ve forzaX Özel.</summary>
 public partial class NewsViewModel : ObservableObject
 {
     private readonly NewsService _news;
+    private readonly EditorialService _editorial;
     private readonly DispatcherQueue _dispatcher;
     private readonly List<NewsItem> _all = new();
     private DispatcherQueueTimer? _timer;
 
     public ObservableCollection<NewsItem> VisibleItems { get; } = new();
+    public ObservableCollection<string> DigestHighlights { get; } = new();
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _hasError;
@@ -28,10 +30,16 @@ public partial class NewsViewModel : ObservableObject
     [ObservableProperty] private bool _isEmpty;
     [ObservableProperty] private int _selectedFilterIndex;
     [ObservableProperty] private string _searchText = "";
+    [ObservableProperty] private bool _hasDigest;
+    [ObservableProperty] private EditorialDigest? _latestDigest;
+    [ObservableProperty] private string _digestTitle = "";
+    [ObservableProperty] private string _digestIntro = "";
+    [ObservableProperty] private string _digestTimeText = "";
 
-    public NewsViewModel(NewsService news, DispatcherQueue dispatcher)
+    public NewsViewModel(NewsService news, EditorialService editorial, DispatcherQueue dispatcher)
     {
         _news = news;
+        _editorial = editorial;
         _dispatcher = dispatcher;
     }
 
@@ -61,6 +69,7 @@ public partial class NewsViewModel : ObservableObject
             }
 
             ApplyFilter();
+            RefreshDigest();
         }
         catch (Exception)
         {
@@ -71,6 +80,23 @@ public partial class NewsViewModel : ObservableObject
         {
             IsLoading = false;
             IsEmpty = VisibleItems.Count == 0 && !HasHero && !IsLoading;
+        }
+    }
+
+    private void RefreshDigest()
+    {
+        var digest = _editorial.GetDigest(_all, DateTimeOffset.Now);
+        LatestDigest = digest;
+        HasDigest = digest is not null;
+        DigestTitle = digest?.Title ?? "";
+        DigestIntro = digest?.Intro ?? "";
+        DigestTimeText = digest is null ? "" : $"forzaX Özel · {digest.GeneratedAtText}";
+
+        DigestHighlights.Clear();
+        if (digest is not null)
+        {
+            foreach (var entry in digest.Entries.Take(3))
+                DigestHighlights.Add(entry.Title);
         }
     }
 

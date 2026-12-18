@@ -31,7 +31,6 @@ public sealed partial class NewsDetailPage : Page
         CategoryText.Text = item.CategoryLabel;
         TimeText.Text = TimeAgo.Format(item.PublishedAt);
         TitleText.Text = item.Title;
-        LinkText.Text = item.Url;
 
         if (!string.IsNullOrWhiteSpace(item.ImageUrl)
             && Uri.TryCreate(item.ImageUrl, UriKind.Absolute, out var imageUri))
@@ -67,19 +66,28 @@ public sealed partial class NewsDetailPage : Page
             }
             else
             {
-                if (!string.IsNullOrWhiteSpace(item.Summary))
-                {
-                    SummaryText.Text = item.Summary;
-                    SummaryText.Visibility = Visibility.Visible;
-                }
-                ReadErrorBar.IsOpen = true;
+                ShowFallback(item.Summary);
             }
+        }
+        catch (Exception)
+        {
+            ShowFallback(item.Summary);
         }
         finally
         {
             ReadingRing.IsActive = false;
             ReadingRing.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private void ShowFallback(string? summary)
+    {
+        if (!string.IsNullOrWhiteSpace(summary))
+        {
+            SummaryText.Text = summary;
+            SummaryText.Visibility = Visibility.Visible;
+        }
+        ReadErrorBar.IsOpen = true;
     }
 
     private void AddBlock(ArticleBlock block)

@@ -12,7 +12,8 @@ public sealed class ImageUrlConverter : IValueConverter
             && Uri.TryCreate(raw, UriKind.Absolute, out var uri)
             && uri.Scheme is "http" or "https")
         {
-            return new BitmapImage { UriSource = uri };
+            // Bellek ve yükleme süresi için görselleri ölçekli çöz.
+            return new BitmapImage { DecodePixelWidth = 800, UriSource = uri };
         }
         return null;
     }

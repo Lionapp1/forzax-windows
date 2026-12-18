@@ -8,13 +8,21 @@
         <Grid MaxWidth="880" HorizontalAlignment="Center">
             <StackPanel Padding="32,20,32,48" Spacing="18">
 
-                <Button Click="Back_Click" Background="Transparent" BorderThickness="0" Padding="8,4"
-                        HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE72B;" FontSize="12" />
-                        <TextBlock Text="Geri" FontSize="13" />
-                    </StackPanel>
-                </Button>
+                <Grid>
+                    <Button Click="Back_Click" Background="Transparent" BorderThickness="0" Padding="8,4"
+                            HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE72B;" FontSize="12" />
+                            <TextBlock Text="Geri" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Click="OpenArticle_Click" Background="Transparent" BorderThickness="0"
+                            Padding="8,6" HorizontalAlignment="Right"
+                            ToolTipService.ToolTip="Tarayıcıda aç">
+                        <FontIcon Glyph="&#xE774;" FontSize="14" />
+                    </Button>
+                </Grid>
 
                 <Border Height="340" CornerRadius="20" Background="{StaticResource BrandGradientBrush}">
                     <Grid>
@@ -24,6 +32,10 @@
                             </Border.Background>
                         </Border>
                         <Border CornerRadius="20" Background="{StaticResource HeroOverlayBrush}" />
+                        <TextBlock Text="X" FontFamily="{StaticResource DisplayFont}" FontSize="150"
+                                   FontWeight="Bold" Foreground="#12FFFFFF"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Margin="0,0,28,0" IsHitTestVisible="False" />
                     </Grid>
                 </Border>
 
@@ -65,23 +77,6 @@
                         <Button Content="Tarayıcıda aç" Click="OpenArticle_Click" />
                     </InfoBar.ActionButton>
                 </InfoBar>
-
-                <Border Style="{StaticResource CardStyle}" Margin="0,6,0,0">
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="4" VerticalAlignment="Center">
-                            <TextBlock Text="KAYNAK" Style="{StaticResource MutedStyle}" CharacterSpacing="80" />
-                            <TextBlock x:Name="LinkText" FontSize="12"
-                                       Foreground="{StaticResource MutedTextBrush}"
-                                       TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Content="Haberi tarayıcıda aç" Click="OpenArticle_Click"
-                                Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" />
-                    </Grid>
-                </Border>
             </StackPanel>
         </Grid>
     </ScrollViewer>
