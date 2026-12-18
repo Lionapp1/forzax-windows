@@ -39,4 +39,19 @@
     <Content Update="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    Unpackaged WinUI uygulamalarında XAML kaynakları $(TargetName).pri içinde üretilir.
+    Publish hedefi bu dosyayı kopyalamadığı için uygulama açılışta XAML yükleyemiyordu.
+    Hem özgün adıyla hem resources.pri olarak yayın klasörüne ekle.
+  -->
+  <Target Name="CopyPriToPublish" AfterTargets="Publish"
+          Condition="Exists('$(TargetDir)$(ProjectPriFileName)')">
+    <Copy SourceFiles="$(TargetDir)$(ProjectPriFileName)"
+          DestinationFolder="$(PublishDir)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(ProjectPriFileName)"
+          DestinationFiles="$(PublishDir)resources.pri"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

@@ -55,6 +55,15 @@ jobs:
             /p:PublishDir="$PWD\publish\" `
             /t:Publish /v:minimal
 
+      - name: PRI kontrolü
+        shell: pwsh
+        run: |
+          Write-Host "bin PRI dosyaları:"
+          Get-ChildItem -Path src/ForzaX.App/bin -Recurse -Filter *.pri | Select-Object FullName, Length
+          Write-Host "publish PRI dosyaları:"
+          Get-ChildItem -Path publish -Filter *.pri | Select-Object Name, Length
+          if (-not (Test-Path publish\ForzaX.pri)) { throw "ForzaX.pri publish klasöründe yok!" }
+
       - name: Paketle
         shell: pwsh
         run: Compress-Archive -Path publish\* -DestinationPath forzaX-win-x64.zip -Force
