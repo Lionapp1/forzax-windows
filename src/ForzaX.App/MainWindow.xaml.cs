@@ -22,7 +22,7 @@ public sealed partial class MainWindow : Window
         // Başlık çubuğu ve boyutlandırma bazı Windows sürümlerinde desteklenmeyebilir;
         // uygulamanın açılmasını engellememeli.
         try { ConfigureTitleBar(); } catch (Exception) { }
-        try { ResizeAndCenter(); } catch (Exception) { }
+        try { MaximizeWindow(); } catch (Exception) { }
 
         try
         {
@@ -57,6 +57,14 @@ public sealed partial class MainWindow : Window
         var x = work.X + (work.Width - width) / 2;
         var y = work.Y + (work.Height - height) / 2;
         AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+    }
+
+    private void MaximizeWindow()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+            presenter.Maximize();
+        else
+            ResizeAndCenter();
     }
 
     private void NavView_Loaded(object sender, RoutedEventArgs e)

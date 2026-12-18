@@ -37,17 +37,25 @@ Resmî bir uygulama değildir; taraftar için geliştirilmiştir.
   uygulamayı yeniden başlatarak kurar.
 - **Modern açık tema:** sarı-kırmızı marka renkleri, yuvarlatılmış kartlar ve akıcı geçişler.
 
-## İndirme
+## İndirme ve kurulum
 
 [Releases](https://github.com/Lionapp1/forzax-windows/releases) sayfasından
-`forzaX-win-x64.zip` dosyasını indir:
+`forzaX-Setup.exe` dosyasını indir ve çalıştır. Kurulum tek seferliktir; bundan sonra
+uygulama kendini günceller.
 
-1. ZIP'i kalıcı bir klasöre çıkart (ör. `C:\Programlar\forzaX`).
-2. `ForzaX.exe` dosyasına çift tıkla.
+- Kurulum `%LOCALAPPDATA%\Programs\forzaX` altına yapılır (yönetici izni gerekmez).
+- Başlat menüsü kısayolu otomatik, masaüstü kısayolu isteğe bağlıdır.
+- Uygulama açılışta tam ekran (büyütülmüş) başlar.
 
-> Uygulama imzasız bir EXE içerir; Windows SmartScreen "Bilinmeyen yayıncı" uyarısı
-> gösterebilir. "Daha fazla bilgi" → "Yine de çalıştır" ile açabilirsin. Tüm dosyaları
-> aynı klasörde tut; güncelleme bu klasöre yazılır.
+> Kurulum imzasız olduğu için Windows SmartScreen "Bilinmeyen yayıncı" uyarısı
+> gösterebilir. "Daha fazla bilgi" → "Yine de çalıştır" ile devam edebilirsin.
+
+## Güncelleme
+
+Uygulama açılışta yeni sürüm kontrolü yapar ve varsa üstte "Yeni sürüm" bildirimi
+gösterir. **Ayarlar → Güncellemeler → Kontrol et → İndir ve kur** adımıyla güncelleme
+indirilir; uygulama kapanır, sessizce kurulur ve yeni sürümle yeniden açılır.
+Ayarlardaki "Açılışta güncellemeleri kontrol et" anahtarıyla bu kontrol kapatılabilir.
 
 ## Geliştirme
 
@@ -60,9 +68,12 @@ dotnet run --project tests/ForzaX.Core.Tests/ForzaX.Core.Tests.csproj
 # uygulamayı derle (x64)
 dotnet build src/ForzaX.App/ForzaX.App.csproj -c Debug -p:Platform=x64
 
-# yayınlanabilir paket
+# yayınlanabilir dosyalar
 dotnet publish src/ForzaX.App/ForzaX.App.csproj -c Release -r win-x64 --self-contained true `
   -p:Platform=x64 -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None -o publish
+
+# kurulum EXE'si (Inno Setup 6 gerekir)
+ISCC.exe /DMyAppVersion=1.0.0 installer\forzaX.iss
 ```
 
 ## Sürüm çıkarma
@@ -74,19 +85,20 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub Actions (`build` iş akışı) testleri çalıştırır, `win-x64` EXE paketini üretir ve
-tag için otomatik olarak bir GitHub Release oluşturur. Uygulamanın güncelleme kontrolü
-bu sürümleri okur.
+GitHub Actions (`build` iş akışı) testleri çalıştırır, uygulamayı derler, `forzaX-Setup.exe`
+kurulum dosyasını üretir ve tag için otomatik olarak bir GitHub Release oluşturur.
+Uygulamanın güncelleme kontrolü bu sürümleri okur.
 
 ## Proje yapısı
 
 | Yol | Açıklama |
 | --- | --- |
-| `src/ForzaX.Core/` | Platformdan bağımsız çekirdek: modeller, RSS ayrıştırıcı, haber/fikstür/puan durumu servisleri, ayarlar ve güncelleme servisi |
+| `src/ForzaX.Core/` | Platformdan bağımsız çekirdek: modeller, RSS ayrıştırıcı, haber/fikstür/puan durumu servisleri, makale okuyucu, ayarlar ve güncelleme servisi |
 | `src/ForzaX.App/` | WinUI 3 arayüzü: pencereler, sayfalar, görünüm modelleri, dönüştürücüler, görseller |
-| `tests/ForzaX.Core.Tests/` | xUnit testleri (RSS, önbellek, birleştirme, güncelleme paketi) |
+| `installer/forzaX.iss` | Inno Setup kurulum betiği (`forzaX-Setup.exe`) |
+| `tests/ForzaX.Core.Tests/` | xUnit testleri (RSS, önbellek, birleştirme, makale çıkarma, güncelleme paketi) |
 | `assets/` | İkon kaynağı ve üretim betiği |
-| `.github/workflows/build.yml` | Windows derlemesi, testler ve sürüm yayınlama |
+| `.github/workflows/build.yml` | Windows derlemesi, testler, kurulum EXE'si ve sürüm yayınlama |
 
 ## Veri kaynakları
 

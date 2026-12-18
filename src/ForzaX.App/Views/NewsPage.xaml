@@ -6,7 +6,7 @@
     NavigationCacheMode="Required"
     Background="Transparent">
 
-    <Grid MaxWidth="1180" HorizontalAlignment="Center">
+    <Grid MaxWidth="1280" HorizontalAlignment="Center">
         <ListView
             x:Name="NewsList"
             Background="Transparent"

@@ -81,7 +81,7 @@ public class UpdateServiceTests
             HtmlUrl = ReleaseUrl
         };
 
-        var updater = await service.DownloadAndStageAsync(release, dataDir, installDir, "ForzaX.exe");
+        var updater = await service.DownloadAndStageAsync(release, dataDir, installDir, "ForzaX.exe", Path.Combine(installDir, "ForzaX.exe"));
 
         Assert.True(File.Exists(updater));
         var staged = Path.Combine(dataDir, "updates", "staging");
@@ -124,7 +124,60 @@ public class UpdateServiceTests
         };
 
         await Assert.ThrowsAsync<InvalidDataException>(() =>
-            service.DownloadAndStageAsync(release, dataDir, installDir, "ForzaX.exe"));
+            service.DownloadAndStageAsync(release, dataDir, installDir, "ForzaX.exe", Path.Combine(installDir, "ForzaX.exe")));
         Assert.False(File.Exists(Path.Combine(temp.Path, "kacak.txt")));
+    }
+
+    [Fact]
+    public async Task Prefers_setup_exe_asset()
+    {
+        const string json = """
+            {"tag_name":"v3.0.0","name":"forzaX 3","body":"",
+             "html_url":"https://github.com/Lionapp1/forzax-windows/releases/tag/v3.0.0",
+             "published_at":"2026-12-20T10:00:00Z",
+             "assets":[
+               {"name":"forzaX-win-x64.zip","browser_download_url":"https://github.com/x/y/forzaX-win-x64.zip"},
+               {"name":"forzaX-Setup.exe","browser_download_url":"https://github.com/x/y/forzaX-Setup.exe"}
+             ]}
+            """;
+        var client = new FakeHttpHandler().Map(ReleaseUrl, json, mediaType: "application/json").CreateClient();
+        var service = new UpdateService(client, "Lionapp1", "forzax-windows", new Version(1, 0, 0));
+
+        var release = await service.CheckAsync();
+
+        Assert.NotNull(release);
+        Assert.Equal("forzaX-Setup.exe", release!.AssetName);
+    }
+
+    [Fact]
+    public async Task Installer_asset_writes_silent_install_script()
+    {
+        using var temp = new TempDir();
+        var dataDir = Path.Combine(temp.Path, "data");
+        var installDir = Path.Combine(temp.Path, "Programs", "forzaX");
+        Directory.CreateDirectory(dataDir);
+        Directory.CreateDirectory(installDir);
+
+        const string setupUrl = "https://github.com/Lionapp1/forzax-windows/releases/download/v3.0.0/forzaX-Setup.exe";
+        var client = new FakeHttpHandler().Map(setupUrl, new byte[] { 1, 2, 3, 4 }).CreateClient();
+        var service = new UpdateService(client, "Lionapp1", "forzax-windows", new Version(1, 0, 0));
+        var release = new ForzaX.Core.Models.ReleaseInfo
+        {
+            Version = new Version(3, 0, 0),
+            Tag = "v3.0.0",
+            AssetName = "forzaX-Setup.exe",
+            AssetUrl = setupUrl,
+            HtmlUrl = ReleaseUrl
+        };
+        var restart = Path.Combine(installDir, "ForzaX.exe");
+
+        var updater = await service.DownloadAndStageAsync(
+            release, dataDir, installDir, "ForzaX.exe", restart);
+
+        Assert.True(File.Exists(Path.Combine(dataDir, "updates", "forzaX-Setup.exe")));
+        var script = File.ReadAllText(updater);
+        Assert.Contains("/VERYSILENT", script);
+        Assert.Contains("forzaX-Setup.exe", script);
+        Assert.Contains(restart, script);
     }
 }

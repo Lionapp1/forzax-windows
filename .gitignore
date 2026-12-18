@@ -28,3 +28,6 @@ Thumbs.db
 
 # Yerel ayarlar
 .env
+
+# Kurulum çıktısı
+installer-output/

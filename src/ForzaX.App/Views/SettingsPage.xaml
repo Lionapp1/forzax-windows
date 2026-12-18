@@ -6,8 +6,8 @@
     Background="Transparent">
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
-        <Grid MaxWidth="900" HorizontalAlignment="Center">
-        <StackPanel Padding="32,26,32,44" Spacing="16" MaxWidth="900" HorizontalAlignment="Stretch">
+        <Grid MaxWidth="1000" HorizontalAlignment="Center">
+        <StackPanel Padding="32,26,32,44" Spacing="16">
 
             <StackPanel Spacing="4">
                 <TextBlock Text="Ayarlar" Style="{StaticResource PageTitleStyle}" />

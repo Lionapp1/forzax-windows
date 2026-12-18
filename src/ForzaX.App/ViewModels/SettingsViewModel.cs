@@ -86,8 +86,18 @@ public partial class SettingsViewModel : ObservableObject
         try
         {
             var progress = new Progress<double>(value => DownloadProgress = value);
+
+            // Kurulum varsayılan olarak %LOCALAPPDATA%\Programs\forzaX altına yapılır.
+            // Taşınabilir klasörden güncelleniyorsa yeni kurulan EXE başlatılmalı.
+            var defaultRoot = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Programs", "forzaX");
+            var restartExe = _services.InstallDir.StartsWith(defaultRoot, StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine(_services.InstallDir, "ForzaX.exe")
+                : Path.Combine(defaultRoot, "ForzaX.exe");
+
             var updater = await _services.Updates.DownloadAndStageAsync(
-                AvailableRelease, _services.DataDir, _services.InstallDir, "ForzaX.exe", progress);
+                AvailableRelease, _services.DataDir, _services.InstallDir, "ForzaX.exe", restartExe, progress);
 
             UpdateStatus = "Güncelleme hazır. Uygulama yeniden başlatılıyor…";
 

@@ -8,8 +8,8 @@ using ForzaX.Core.Models;
 namespace ForzaX.Core.Services;
 
 /// <summary>
-/// GitHub sürümlerinden güncelleme kontrol eder, indirir ve kurulum için
-/// bir Windows komut dosyası hazırlar.
+/// GitHub sürümlerinden güncelleme kontrol eder, kurulum dosyasını indirir ve
+/// uygulama kapandıktan sonra kurulumu yapıp yeniden başlatan komut dosyasını hazırlar.
 /// </summary>
 public sealed class UpdateService
 {
@@ -60,9 +60,14 @@ public sealed class UpdateService
                     candidates.Add((name, url2));
             }
 
+            // Önce kurulum EXE'si, yoksa eski usul taşınabilir ZIP.
             var best = candidates.FirstOrDefault(c =>
-                c.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
-                c.Name.Contains("win-x64", StringComparison.OrdinalIgnoreCase));
+                c.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+                c.Name.Contains("Setup", StringComparison.OrdinalIgnoreCase));
+            if (best.Name is null)
+                best = candidates.FirstOrDefault(c =>
+                    c.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
+                    c.Name.Contains("win-x64", StringComparison.OrdinalIgnoreCase));
             if (best.Name is null)
                 best = candidates.FirstOrDefault(c => c.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
             if (best.Name is null) return null;
@@ -90,47 +95,51 @@ public sealed class UpdateService
     }
 
     /// <summary>
-    /// Güncelleme paketini indirir, staging klasörüne açar ve uygulama kapandıktan
-    /// sonra dosyaları değiştirip yeniden başlatan .cmd dosyasını yazar.
+    /// Güncellemeyi indirir ve uygulama kapandıktan sonra çalışacak .cmd dosyasını yazar.
+    /// Kurulum EXE'si ise sessiz kurulum yapıp uygulamayı yeniden başlatır; ZIP ise
+    /// dosyaları yerinde değiştirir. Dönen yol cmd dosyasının yoludur.
     /// </summary>
     public async Task<string> DownloadAndStageAsync(
         ReleaseInfo release,
         string dataDir,
         string installDir,
         string exeName,
+        string restartExePath,
         IProgress<double>? progress = null,
         CancellationToken ct = default)
     {
         var updatesDir = Path.Combine(dataDir, "updates");
-        var staging = Path.Combine(updatesDir, "staging");
+        Directory.CreateDirectory(updatesDir);
 
+        var fileName = Path.GetFileName(release.AssetName);
+        var downloadPath = Path.Combine(updatesDir, fileName);
+        await DownloadAsync(release.AssetUrl, downloadPath, progress, ct);
+
+        var updaterPath = Path.Combine(updatesDir, "forzaX-updater.cmd");
+
+        if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            var installScript = $"""
+                @echo off
+                chcp 65001 >nul
+                ping -n 3 127.0.0.1 >nul
+                start "" /wait "{downloadPath}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS
+                start "" "{restartExePath}"
+                """;
+
+            await WriteScriptAsync(updaterPath, installScript, ct);
+            progress?.Report(1);
+            return updaterPath;
+        }
+
+        // Taşınabilir ZIP güncellemesi.
+        var staging = Path.Combine(updatesDir, "staging");
         if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
         Directory.CreateDirectory(staging);
 
-        var zipPath = Path.Combine(updatesDir, Path.GetFileName(release.AssetName));
-
-        using (var response = await _http.GetAsync(release.AssetUrl, HttpCompletionOption.ResponseHeadersRead, ct))
-        {
-            response.EnsureSuccessStatusCode();
-            var total = response.Content.Headers.ContentLength ?? -1;
-
-            await using var input = await response.Content.ReadAsStreamAsync(ct);
-            await using var output = File.Create(zipPath);
-
-            var buffer = new byte[81920];
-            long readTotal = 0;
-            int read;
-            while ((read = await input.ReadAsync(buffer, ct)) > 0)
-            {
-                await output.WriteAsync(buffer.AsMemory(0, read), ct);
-                readTotal += read;
-                if (total > 0) progress?.Report(Math.Clamp((double)readTotal / total, 0, 1));
-            }
-        }
-
         try
         {
-            using (var archive = ZipFile.OpenRead(zipPath))
+            using (var archive = ZipFile.OpenRead(downloadPath))
             {
                 var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
                 foreach (var entry in archive.Entries)
@@ -141,33 +150,54 @@ public sealed class UpdateService
                 }
             }
 
-            ZipFile.ExtractToDirectory(zipPath, staging, overwriteFiles: true);
+            ZipFile.ExtractToDirectory(downloadPath, staging, overwriteFiles: true);
         }
         finally
         {
-            try { File.Delete(zipPath); } catch (IOException) { }
+            try { File.Delete(downloadPath); } catch (IOException) { }
         }
 
-        var updaterPath = Path.Combine(updatesDir, "forzaX-updater.cmd");
         var exePath = Path.Combine(installDir, exeName);
-
-        var script = $"""
+        var portableScript = $"""
             @echo off
             chcp 65001 >nul
-            timeout /t 4 /nobreak >nul
+            ping -n 4 127.0.0.1 >nul
             robocopy "{staging}" "{installDir}" /E /IS /IT /R:5 /W:2 /NFL /NDL /NJH /NJS /NP >nul
             start "" "{exePath}"
             """;
 
-        await File.WriteAllTextAsync(
-            updaterPath,
-            script.ReplaceLineEndings("\r\n"),
-            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
-            ct);
-
+        await WriteScriptAsync(updaterPath, portableScript, ct);
         progress?.Report(1);
         return updaterPath;
     }
+
+    private async Task DownloadAsync(
+        string url, string destination, IProgress<double>? progress, CancellationToken ct)
+    {
+        using var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        response.EnsureSuccessStatusCode();
+
+        var total = response.Content.Headers.ContentLength ?? -1;
+        await using var input = await response.Content.ReadAsStreamAsync(ct);
+        await using var output = File.Create(destination);
+
+        var buffer = new byte[81920];
+        long readTotal = 0;
+        int read;
+        while ((read = await input.ReadAsync(buffer, ct)) > 0)
+        {
+            await output.WriteAsync(buffer.AsMemory(0, read), ct);
+            readTotal += read;
+            if (total > 0) progress?.Report(Math.Clamp((double)readTotal / total, 0, 1));
+        }
+    }
+
+    private static Task WriteScriptAsync(string path, string script, CancellationToken ct) =>
+        File.WriteAllTextAsync(
+            path,
+            script.ReplaceLineEndings("\r\n"),
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+            ct);
 
     public static bool TryParseVersion(string? tag, out Version version)
     {

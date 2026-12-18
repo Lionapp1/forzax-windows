@@ -47,6 +47,7 @@ jobs:
           } else {
             "0.0.0-ci.${{ github.run_number }}"
           }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           msbuild src/ForzaX.App/ForzaX.App.csproj /restore /m `
             /p:Configuration=Release /p:Platform=x64 `
             /p:RuntimeIdentifier=win-x64 /p:SelfContained=true `
@@ -64,9 +65,21 @@ jobs:
           Get-ChildItem -Path publish -Filter *.pri | Select-Object Name, Length
           if (-not (Test-Path publish\ForzaX.pri)) { throw "ForzaX.pri publish klasöründe yok!" }
 
-      - name: Paketle
+      - name: Taşınabilir ZIP
         shell: pwsh
         run: Compress-Archive -Path publish\* -DestinationPath forzaX-win-x64.zip -Force
+
+      - name: Kurulum EXE oluştur
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "/DMyAppVersion=$env:VERSION" "installer\forzaX.iss"
+          if (-not (Test-Path "installer-output\forzaX-Setup.exe")) { throw "Kurulum EXE üretilemedi." }
+          Get-Item "installer-output\forzaX-Setup.exe" | Select-Object Name, Length
 
       - name: XAML tanılama
         if: failure()
@@ -78,17 +91,19 @@ jobs:
             src/ForzaX.App/obj/**/input.json
           if-no-files-found: warn
 
-      - name: Artefaktı yükle
+      - name: Artefaktları yükle
         uses: actions/upload-artifact@v4
         with:
           name: forzaX-win-x64
-          path: forzaX-win-x64.zip
+          path: |
+            forzaX-win-x64.zip
+            installer-output/forzaX-Setup.exe
           retention-days: 14
 
       - name: Sürüm yayınla
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: forzaX-win-x64.zip
+          files: installer-output/forzaX-Setup.exe
           generate_release_notes: true
           draft: false
